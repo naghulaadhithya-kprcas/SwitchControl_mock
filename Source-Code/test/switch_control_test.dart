@@ -39,7 +39,8 @@ void main() {
     await tester.tap(find.text('Scan').last);
     await tester.pumpAndSettle();
     expect(find.text('Start Auto-Scan'), findsOneWidget);
-    expect(find.text('Select'), findsOneWidget);
+    expect(find.text('Select'), findsWidgets);
+    expect(find.text('Scanning Customization'), findsOneWidget);
 
     await tester.tap(find.text('Start Auto-Scan'));
     await tester.pump();
@@ -110,6 +111,10 @@ void main() {
     expect(parsed.keyboardNavEnabled, isTrue);
     expect(parsed.largeTextEnabled, isFalse);
     expect(parsed.singleSwitchKeyIds, containsAll(['space', 'enter']));
+    expect(parsed.scanSpeedMultiplier, 1.0);
+    expect(parsed.autoRestartScan, isTrue);
+    expect(parsed.selectionDelaySec, 0.2);
+    expect(parsed.showVisualCountdown, isTrue);
   });
 
   test('Single-switch repeat delay prevents accidental double selection', () {

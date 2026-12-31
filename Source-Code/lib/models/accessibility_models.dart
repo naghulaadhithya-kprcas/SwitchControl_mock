@@ -162,6 +162,10 @@ class ControlProfile {
   final String iconKey;
   final ScanMode scanMode;
   final double scanIntervalSec;
+  final double scanSpeedMultiplier;
+  final bool autoRestartScan;
+  final double selectionDelaySec;
+  final bool showVisualCountdown;
   final double dwellSec;
   final double repeatDelaySec;
   final bool speechEnabled;
@@ -176,6 +180,10 @@ class ControlProfile {
         'iconKey': iconKey,
         'scanMode': scanMode.name,
         'scanIntervalSec': scanIntervalSec,
+        'scanSpeedMultiplier': scanSpeedMultiplier,
+        'autoRestartScan': autoRestartScan,
+        'selectionDelaySec': selectionDelaySec,
+        'showVisualCountdown': showVisualCountdown,
         'dwellSec': dwellSec,
         'repeatDelaySec': repeatDelaySec,
         'speechEnabled': speechEnabled,
@@ -195,6 +203,11 @@ class ControlProfile {
         orElse: () => ScanMode.auto,
       ),
       scanIntervalSec: (json['scanIntervalSec'] as num?)?.toDouble() ?? 1.4,
+      scanSpeedMultiplier:
+          (json['scanSpeedMultiplier'] as num?)?.toDouble() ?? 1.0,
+      autoRestartScan: json['autoRestartScan'] as bool? ?? true,
+      selectionDelaySec: (json['selectionDelaySec'] as num?)?.toDouble() ?? 0.2,
+      showVisualCountdown: json['showVisualCountdown'] as bool? ?? true,
       dwellSec: (json['dwellSec'] as num?)?.toDouble() ?? 1.0,
       repeatDelaySec: (json['repeatDelaySec'] as num?)?.toDouble() ?? 0.6,
       speechEnabled: json['speechEnabled'] as bool? ?? true,
@@ -255,6 +268,10 @@ class SwitchControlSettings {
     this.confirmBeforeDisable = true,
     this.scanMode = ScanMode.auto,
     this.scanIntervalSec = 1.4,
+    this.scanSpeedMultiplier = 1.0,
+    this.autoRestartScan = true,
+    this.selectionDelaySec = 0.2,
+    this.showVisualCountdown = true,
     this.dwellSec = 1.0,
     this.repeatDelaySec = 0.6,
     this.loopCount = 3,
@@ -276,6 +293,10 @@ class SwitchControlSettings {
   final bool confirmBeforeDisable;
   final ScanMode scanMode;
   final double scanIntervalSec;
+  final double scanSpeedMultiplier;
+  final bool autoRestartScan;
+  final double selectionDelaySec;
+  final bool showVisualCountdown;
   final double dwellSec;
   final double repeatDelaySec;
   final int loopCount;
@@ -299,6 +320,10 @@ class SwitchControlSettings {
     bool? confirmBeforeDisable,
     ScanMode? scanMode,
     double? scanIntervalSec,
+    double? scanSpeedMultiplier,
+    bool? autoRestartScan,
+    double? selectionDelaySec,
+    bool? showVisualCountdown,
     double? dwellSec,
     double? repeatDelaySec,
     int? loopCount,
@@ -321,6 +346,10 @@ class SwitchControlSettings {
       confirmBeforeDisable: confirmBeforeDisable ?? this.confirmBeforeDisable,
       scanMode: scanMode ?? this.scanMode,
       scanIntervalSec: scanIntervalSec ?? this.scanIntervalSec,
+      scanSpeedMultiplier: scanSpeedMultiplier ?? this.scanSpeedMultiplier,
+      autoRestartScan: autoRestartScan ?? this.autoRestartScan,
+      selectionDelaySec: selectionDelaySec ?? this.selectionDelaySec,
+      showVisualCountdown: showVisualCountdown ?? this.showVisualCountdown,
       dwellSec: dwellSec ?? this.dwellSec,
       repeatDelaySec: repeatDelaySec ?? this.repeatDelaySec,
       loopCount: loopCount ?? this.loopCount,
@@ -344,6 +373,10 @@ class SwitchControlSettings {
         'confirmBeforeDisable': confirmBeforeDisable,
         'scanMode': scanMode.name,
         'scanIntervalSec': scanIntervalSec,
+        'scanSpeedMultiplier': scanSpeedMultiplier,
+        'autoRestartScan': autoRestartScan,
+        'selectionDelaySec': selectionDelaySec,
+        'showVisualCountdown': showVisualCountdown,
         'dwellSec': dwellSec,
         'repeatDelaySec': repeatDelaySec,
         'loopCount': loopCount,
@@ -376,6 +409,11 @@ class SwitchControlSettings {
         orElse: () => ScanMode.auto,
       ),
       scanIntervalSec: (json['scanIntervalSec'] as num?)?.toDouble() ?? 1.4,
+      scanSpeedMultiplier:
+          (json['scanSpeedMultiplier'] as num?)?.toDouble() ?? 1.0,
+      autoRestartScan: json['autoRestartScan'] as bool? ?? true,
+      selectionDelaySec: (json['selectionDelaySec'] as num?)?.toDouble() ?? 0.2,
+      showVisualCountdown: json['showVisualCountdown'] as bool? ?? true,
       dwellSec: (json['dwellSec'] as num?)?.toDouble() ?? 1.0,
       repeatDelaySec: (json['repeatDelaySec'] as num?)?.toDouble() ?? 0.6,
       loopCount: json['loopCount'] as int? ?? 3,

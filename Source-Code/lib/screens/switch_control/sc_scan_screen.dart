@@ -46,18 +46,27 @@ class _ScScanScreenState extends State<ScScanScreen> {
   final FocusNode _keyboardFocus = FocusNode();
   Timer? _scanTimer;
   Timer? _progressTimer;
+  Timer? _selectionDelayTimer;
   _ScanState _scanState = _ScanState.stopped;
   int _focusedIndex = 0;
   int? _lastActivatedIndex;
+  int? _pendingSelectionIndex;
   double _progress = 0;
   DateTime _stepStarted = DateTime.now();
 
   bool get _isScanning => _scanState == _ScanState.scanning;
   bool get _isPaused => _scanState == _ScanState.paused;
 
+  int get _effectiveIntervalMs {
+    final s = widget.controller.settings;
+    final speed = s.scanSpeedMultiplier.clamp(0.5, 2.0);
+    return ((s.scanIntervalSec / speed) * 1000).round().clamp(350, 6000);
+  }
+
   @override
   void dispose() {
     _stopTimers();
+    _selectionDelayTimer?.cancel();
     _keyboardFocus.dispose();
     super.dispose();
   }
@@ -71,8 +80,7 @@ class _ScScanScreenState extends State<ScScanScreen> {
 
   void _startScanning({bool resetIndex = false}) {
     _stopTimers();
-    final intervalMs =
-        (widget.controller.settings.scanIntervalSec * 1000).round().clamp(400, 5000);
+    final intervalMs = _effectiveIntervalMs;
     setState(() {
       if (resetIndex) _focusedIndex = 0;
       _scanState = _ScanState.scanning;
@@ -83,8 +91,19 @@ class _ScScanScreenState extends State<ScScanScreen> {
 
     _scanTimer = Timer.periodic(Duration(milliseconds: intervalMs), (_) {
       if (!mounted) return;
+      final nextIndex = (_focusedIndex + 1) % _tiles.length;
+      if (nextIndex == 0 && !widget.controller.settings.autoRestartScan) {
+        _stopTimers();
+        setState(() {
+          _scanState = _ScanState.stopped;
+          _focusedIndex = 0;
+          _progress = 0;
+        });
+        widget.onAnnounce('Scan cycle complete');
+        return;
+      }
       setState(() {
-        _focusedIndex = (_focusedIndex + 1) % _tiles.length;
+        _focusedIndex = nextIndex;
         _stepStarted = DateTime.now();
         _progress = 0;
       });
@@ -133,21 +152,39 @@ class _ScScanScreenState extends State<ScScanScreen> {
 
   void _triggerFocused({int? explicitIndex}) {
     final index = explicitIndex ?? _focusedIndex;
-    final tile = _tiles[index];
-    setState(() {
-      _focusedIndex = index;
-      _lastActivatedIndex = index;
-    });
-    widget.controller.triggerQuickAction(
-      'Selected "${tile.label}"',
-      source: 'Live Scan',
-    );
-    widget.onAnnounce('Selected ${tile.label}');
-    Future.delayed(const Duration(milliseconds: 520), () {
-      if (mounted && _lastActivatedIndex == index) {
-        setState(() => _lastActivatedIndex = null);
-      }
-    });
+    final delayMs =
+        (widget.controller.settings.selectionDelaySec * 1000).round();
+    _selectionDelayTimer?.cancel();
+
+    void execute() {
+      if (!mounted) return;
+      final tile = _tiles[index];
+      setState(() {
+        _pendingSelectionIndex = null;
+        _focusedIndex = index;
+        _lastActivatedIndex = index;
+      });
+      widget.controller.triggerQuickAction(
+        'Selected "${tile.label}"',
+        source: 'Live Scan',
+      );
+      widget.onAnnounce('Selected ${tile.label}');
+      Future.delayed(const Duration(milliseconds: 520), () {
+        if (mounted && _lastActivatedIndex == index) {
+          setState(() => _lastActivatedIndex = null);
+        }
+      });
+    }
+
+    if (delayMs <= 0) {
+      execute();
+    } else {
+      setState(() {
+        _focusedIndex = index;
+        _pendingSelectionIndex = index;
+      });
+      _selectionDelayTimer = Timer(Duration(milliseconds: delayMs), execute);
+    }
   }
 
   void _resyncInterval() {
@@ -250,27 +287,32 @@ class _ScScanScreenState extends State<ScScanScreen> {
                               },
                             ),
                             const Spacer(),
-                            Text(
-                              'Item ${_focusedIndex + 1} of ${_tiles.length} • ${settings.scanIntervalSec.toStringAsFixed(1)}s',
-                              style: textTheme.labelLarge?.copyWith(
-                                color: c.purple,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+                            if (settings.showVisualCountdown)
+                              Text(
+                                _isScanning
+                                    ? '${((1 - _progress) * (_effectiveIntervalMs / 1000)).clamp(0.0, 9.9).toStringAsFixed(1)}s • Item ${_focusedIndex + 1}/${_tiles.length}'
+                                    : 'Item ${_focusedIndex + 1} of ${_tiles.length} • ${(_effectiveIntervalMs / 1000).toStringAsFixed(1)}s',
+                                style: textTheme.labelLarge?.copyWith(
+                                  color: c.purple,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                               ),
-                            ),
                           ],
                         ),
-                        const SizedBox(height: 12),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(999),
-                          child: LinearProgressIndicator(
-                            value: _isScanning ? _progress : 0,
-                            minHeight: 7,
-                            backgroundColor: c.surfaceSubtle,
-                            color: c.purple,
+                        if (settings.showVisualCountdown) ...[
+                          const SizedBox(height: 12),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(999),
+                            child: LinearProgressIndicator(
+                              value: _isScanning ? _progress : 0,
+                              minHeight: 7,
+                              backgroundColor: c.surfaceSubtle,
+                              color: c.purple,
+                            ),
                           ),
-                        ),
+                        ],
                         const SizedBox(height: 18),
                         LayoutBuilder(
                           builder: (context, cardConstraints) {
@@ -424,8 +466,8 @@ class _ScScanScreenState extends State<ScScanScreen> {
                   ),
                   const SizedBox(height: 26),
                   const ScSectionHeader(
-                    title: 'Timing Controls',
-                    subtitle: 'Use the slider or large − / + buttons for precision',
+                    title: 'Scanning Customization',
+                    subtitle: 'Changes apply immediately to active scanning',
                   ),
                   const SizedBox(height: 12),
                   ScCard(
@@ -434,9 +476,27 @@ class _ScScanScreenState extends State<ScScanScreen> {
                     child: Column(
                       children: [
                         ScTimingStepper(
+                          icon: LucideIcons.zap,
+                          title: 'Scanning Speed',
+                          subtitle: 'Multiplier applied to your base interval',
+                          value: settings.scanSpeedMultiplier,
+                          valueLabel:
+                              '${settings.scanSpeedMultiplier.toStringAsFixed(1)}×',
+                          min: 0.5,
+                          max: 2.0,
+                          step: 0.1,
+                          onChanged: (v) {
+                            controller.updateSettings(
+                              (s) => s.copyWith(scanSpeedMultiplier: v),
+                            );
+                            _resyncInterval();
+                          },
+                        ),
+                        Divider(height: 28, color: c.border),
+                        ScTimingStepper(
                           icon: LucideIcons.timer,
-                          title: 'Scan Interval',
-                          subtitle: 'Time each item stays highlighted',
+                          title: 'Scanning Interval',
+                          subtitle: 'Base time each item stays highlighted',
                           value: settings.scanIntervalSec,
                           valueLabel:
                               '${settings.scanIntervalSec.toStringAsFixed(1)}s',
@@ -452,31 +512,40 @@ class _ScScanScreenState extends State<ScScanScreen> {
                         ),
                         Divider(height: 28, color: c.border),
                         ScTimingStepper(
-                          icon: LucideIcons.focus,
-                          title: 'Dwell Duration',
-                          subtitle: 'Hold time for hands-free selection',
-                          value: settings.dwellSec,
-                          valueLabel: '${settings.dwellSec.toStringAsFixed(1)}s',
-                          min: SwitchControlConstants.minDwellSec,
-                          max: SwitchControlConstants.maxDwellSec,
+                          icon: LucideIcons.clock,
+                          title: 'Selection Delay',
+                          subtitle: 'Hold confirmation delay before activating',
+                          value: settings.selectionDelaySec,
+                          valueLabel:
+                              '${settings.selectionDelaySec.toStringAsFixed(1)}s',
+                          min: 0.0,
+                          max: 1.5,
                           step: 0.1,
                           onChanged: (v) => controller.updateSettings(
-                            (s) => s.copyWith(dwellSec: v),
+                            (s) => s.copyWith(selectionDelaySec: v),
                           ),
                         ),
-                        Divider(height: 28, color: c.border),
-                        ScTimingStepper(
-                          icon: LucideIcons.clock,
-                          title: 'Repeat Delay',
-                          subtitle: 'Cooldown to prevent accidental double taps',
-                          value: settings.repeatDelaySec,
-                          valueLabel:
-                              '${settings.repeatDelaySec.toStringAsFixed(1)}s',
-                          min: SwitchControlConstants.minRepeatDelaySec,
-                          max: SwitchControlConstants.maxRepeatDelaySec,
-                          step: 0.1,
+                        Divider(height: 24, color: c.border),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Automatic Restart'),
+                          subtitle: const Text(
+                            'Loop back to Item 1 after reaching the last tile',
+                          ),
+                          value: settings.autoRestartScan,
                           onChanged: (v) => controller.updateSettings(
-                            (s) => s.copyWith(repeatDelaySec: v),
+                            (s) => s.copyWith(autoRestartScan: v),
+                          ),
+                        ),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Visual Countdown'),
+                          subtitle: const Text(
+                            'Show live remaining seconds and progress bar',
+                          ),
+                          value: settings.showVisualCountdown,
+                          onChanged: (v) => controller.updateSettings(
+                            (s) => s.copyWith(showVisualCountdown: v),
                           ),
                         ),
                       ],
