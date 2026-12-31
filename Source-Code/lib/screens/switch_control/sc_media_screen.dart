@@ -83,8 +83,12 @@ class _ScMediaScreenState extends State<ScMediaScreen> {
     });
   }
 
-  void _togglePlay() {
-    setState(() => _isPlaying = !_isPlaying);
+  void _setPlaying(bool play) {
+    if (_isPlaying == play) {
+      widget.onAnnounce(play ? 'Already playing' : 'Already paused');
+      return;
+    }
+    setState(() => _isPlaying = play);
     _syncTimer();
     final track = _tracks[_trackIndex].title;
     widget.controller.triggerQuickAction(
@@ -93,6 +97,8 @@ class _ScMediaScreenState extends State<ScMediaScreen> {
     );
     widget.onAnnounce(_isPlaying ? 'Playing $track' : 'Media paused');
   }
+
+  void _togglePlay() => _setPlaying(!_isPlaying);
 
   void _switchTrack(int nextIndex) {
     setState(() {
@@ -112,6 +118,12 @@ class _ScMediaScreenState extends State<ScMediaScreen> {
       _muted = false;
       _volume = (_volume + delta).clamp(0.0, 1.0);
     });
+    final pct = (_volume * 100).round();
+    widget.controller.triggerQuickAction(
+      delta > 0 ? 'Volume Up ($pct%)' : 'Volume Down ($pct%)',
+      source: 'Media',
+    );
+    widget.onAnnounce('Volume $pct%');
   }
 
   String _fmt(int seconds) {
@@ -326,6 +338,93 @@ class _ScMediaScreenState extends State<ScMediaScreen> {
                         ],
                       ),
                       const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          SizedBox(
+                            width: isWide
+                                ? (innerWidth - 24 - 0.5) / 3
+                                : (innerWidth - 12 - 0.5) / 2,
+                            child: _MediaControlTile(
+                              icon: LucideIcons.play,
+                              label: 'Play',
+                              subtitle: 'Start playback',
+                              selected: _isPlaying,
+                              highContrast: settings.highContrast,
+                              reduceMotion: settings.reduceMotion,
+                              onTap: () => _setPlaying(true),
+                            ),
+                          ),
+                          SizedBox(
+                            width: isWide
+                                ? (innerWidth - 24 - 0.5) / 3
+                                : (innerWidth - 12 - 0.5) / 2,
+                            child: _MediaControlTile(
+                              icon: LucideIcons.pause,
+                              label: 'Pause',
+                              subtitle: 'Hold playback',
+                              selected: !_isPlaying,
+                              highContrast: settings.highContrast,
+                              reduceMotion: settings.reduceMotion,
+                              onTap: () => _setPlaying(false),
+                            ),
+                          ),
+                          SizedBox(
+                            width: isWide
+                                ? (innerWidth - 24 - 0.5) / 3
+                                : (innerWidth - 12 - 0.5) / 2,
+                            child: _MediaControlTile(
+                              icon: LucideIcons.skipBack,
+                              label: 'Previous',
+                              subtitle: 'Prior track',
+                              highContrast: settings.highContrast,
+                              reduceMotion: settings.reduceMotion,
+                              onTap: () => _switchTrack(_trackIndex - 1),
+                            ),
+                          ),
+                          SizedBox(
+                            width: isWide
+                                ? (innerWidth - 24 - 0.5) / 3
+                                : (innerWidth - 12 - 0.5) / 2,
+                            child: _MediaControlTile(
+                              icon: LucideIcons.skipForward,
+                              label: 'Next',
+                              subtitle: 'Next track',
+                              highContrast: settings.highContrast,
+                              reduceMotion: settings.reduceMotion,
+                              onTap: () => _switchTrack(_trackIndex + 1),
+                            ),
+                          ),
+                          SizedBox(
+                            width: isWide
+                                ? (innerWidth - 24 - 0.5) / 3
+                                : (innerWidth - 12 - 0.5) / 2,
+                            child: _MediaControlTile(
+                              icon: LucideIcons.volume2,
+                              label: 'Volume Up',
+                              subtitle: 'Louder (+10%)',
+                              highContrast: settings.highContrast,
+                              reduceMotion: settings.reduceMotion,
+                              onTap: () => _adjustVolume(0.1),
+                            ),
+                          ),
+                          SizedBox(
+                            width: isWide
+                                ? (innerWidth - 24 - 0.5) / 3
+                                : (innerWidth - 12 - 0.5) / 2,
+                            child: _MediaControlTile(
+                              icon: LucideIcons.minus,
+                              label: 'Volume Down',
+                              subtitle: 'Quieter (-10%)',
+                              highContrast: settings.highContrast,
+                              reduceMotion: settings.reduceMotion,
+                              onTap: () => _adjustVolume(-0.1),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                       Row(
                         children: [
                           OutlinedButton(
@@ -449,6 +548,80 @@ class _ScMediaScreenState extends State<ScMediaScreen> {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _MediaControlTile extends StatelessWidget {
+  const _MediaControlTile({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+    required this.highContrast,
+    required this.reduceMotion,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final String subtitle;
+  final bool highContrast;
+  final bool reduceMotion;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.scColors;
+    final textTheme = Theme.of(context).textTheme;
+
+    return ScCard(
+      selected: selected,
+      highContrast: highContrast,
+      reduceMotion: reduceMotion,
+      padding: const EdgeInsets.all(14),
+      onTap: onTap,
+      semanticLabel: '$label. $subtitle',
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: selected ? c.purple : c.purpleSoft,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(
+              icon,
+              size: 20,
+              color: selected ? Colors.white : c.purple,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

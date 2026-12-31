@@ -76,6 +76,18 @@ void main() {
     await tester.tap(find.text('Media').last);
     await tester.pumpAndSettle();
     expect(find.text('Volume Control'), findsOneWidget);
+    expect(find.text('Play'), findsWidgets);
+    expect(find.text('Pause'), findsWidgets);
+    expect(find.text('Previous'), findsWidgets);
+    expect(find.text('Next'), findsWidgets);
+    expect(find.text('Volume Up'), findsOneWidget);
+    expect(find.text('Volume Down'), findsOneWidget);
+    expect(find.text('Play'), findsWidgets);
+    expect(find.text('Pause'), findsOneWidget);
+    expect(find.text('Next'), findsWidgets);
+    expect(find.text('Previous'), findsWidgets);
+    expect(find.text('Volume Up'), findsOneWidget);
+    expect(find.text('Volume Down'), findsOneWidget);
 
     await tester.tap(find.text('Smart Home').last);
     await tester.pumpAndSettle();
