@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f1c2ba8] - 2026-12-31 12:57:31 IST
+
+- **Progression**: `2d5405d` --> `b6e8cfb` --> `f1c2ba8`
+- **Old Commit Hash**: `2d5405d` (changelog commit: `b6e8cfb`)
+- **New Commit Hash**: `f1c2ba8`
+- **Timestamp (IST)**: `2026-12-31 12:57:31 IST`
+- **Commit Message**: `scanning customization`
+
+### Progression Summary
+Extended `SwitchControlSettings` in `accessibility_models.dart` with `scanSpeedMultiplier`, `autoRestartScan`, `selectionDelaySec`, and `showVisualCountdown` with backwards-compatible JSON defaults.
+Updated `sc_scan_screen.dart` to apply scanning speed (`0.5×–2.0×`), scanning interval (`0.5s–4.0s`), selection delay (`0.0s–1.5s`), automatic restart, and live visual countdown immediately to active scanning.
+Updated `test/switch_control_test.dart` to verify `Scanning Customization` UI rendering and settings round-trip defaults.
+Committed the staged keylogger log update alongside the customization changes (4 files, 172 insertions, 60 deletions).
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__12-13-19.log` (4,678 bytes on disk; 2,358 bytes staged), tracks VS Code activity through 12:55.
+It captures invoking `/commit` with message `scanning customization` after staging the scanning customization files.
+The recorded editor and Git actions match the files committed in `f1c2ba8`; newer bytes written after staging remain unstaged.
+No unexpected manual source edits appear in the log outside the staging and commit commands.
+
+---
+
 ## [2d5405d] - 2026-12-31 12:54:11 IST
 
 - **Progression**: `adf585f` --> `5448ca0` --> `2d5405d`
