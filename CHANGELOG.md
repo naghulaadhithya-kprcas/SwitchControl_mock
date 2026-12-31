@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a5c2034] - 2026-12-31 12:31:16 IST
+
+- **Progression**: `7f6e024` --> `46328e9` --> `a5c2034`
+- **Old Commit Hash**: `7f6e024` (changelog commit: `46328e9`)
+- **New Commit Hash**: `a5c2034`
+- **Timestamp (IST)**: `2026-12-31 12:31:16 IST`
+- **Commit Message**: `dashboard creation`
+
+### Progression Summary
+Upgraded the SwitchControl home screen (`sc_home_screen.dart`) into a full dashboard with a time-of-day welcome header, hero master toggle, live quick actions, and functional navigation.
+Added four modular widgets: `sc_scanning_status_card.dart` (animated focus preview), `sc_connected_devices_card.dart` (device status, battery, inline test triggers), `sc_recent_activity_card.dart` (timeline + history sheet), and `sc_feature_cards_grid.dart`.
+Extended `AccessibilitySwitch` with `batteryPercent` and `connectionLabel`, enriched default sample data in `switch_control_controller.dart`, and updated `test/switch_control_test.dart` for all dashboard sections.
+Committed the staged keylogger log update alongside the dashboard changes (9 files changed, 1,024 insertions, 225 deletions).
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__12-13-19.log` (884 bytes on disk), records VS Code and Chrome sessions from 12:13 through 12:30.
+It captures earlier Prompt 3 dashboard text, the `premium ui design` commit command, and then running `git add .` followed by `/commit` with message `dashboard creation`.
+The recorded editor and Git actions match the dashboard files committed in `a5c2034`; trailing characters typed after staging remain unstaged in the working tree.
+No unexpected manual edits appear outside the prompt text, staging, and commit workflow.
+
+---
+
 ## [7f6e024] - 2026-12-31 12:28:08 IST
 
 - **Progression**: `57a8e6c` --> `b773ed5` --> `7f6e024`
