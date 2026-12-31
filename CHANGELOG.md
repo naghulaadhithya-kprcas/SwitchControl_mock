@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [adf585f] - 2026-12-31 12:52:13 IST
+
+- **Progression**: `8aa1279` --> `93434c6` --> `adf585f`
+- **Old Commit Hash**: `8aa1279` (changelog commit: `93434c6`)
+- **New Commit Hash**: `adf585f`
+- **Timestamp (IST)**: `2026-12-31 12:52:13 IST`
+- **Commit Message**: `automatic scanning`
+
+### Progression Summary
+Added `_ScanState` (`stopped`, `scanning`, `paused`) to `sc_scan_screen.dart` with dedicated `Start Auto-Scan`, `Pause`, `Resume`, `Stop`, `Select`, and `Step Next` controls.
+Upgraded the scanning indicator to display the active state pill (`SCANNING`, `PAUSED`, `STOPPED`), current highlighted tile (`Item X of 8`), and configurable interval progress bar.
+Updated `test/switch_control_test.dart` to verify `Start Auto-Scan` -> `Pause` -> `Resume` -> `Stop` state transitions.
+Committed the staged keylogger log update alongside the scan screen and test changes (3 files, 90 insertions, 34 deletions).
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__12-13-19.log` (2,157 bytes on disk; 2,099 bytes staged), records VS Code and Chrome activity through 12:51.
+It captures typing `continue`, copying Prompt 6 from Chrome, running `git add .`, and invoking `/commit` with message `automatic scanning`.
+The recorded editor and Git actions match the automatic scanning updates committed in `adf585f`; trailing characters after staging remain unstaged.
+No unexpected manual source edits appear in the log outside the staging and commit commands.
+
+---
+
 ## [8aa1279] - 2026-12-31 12:38:49 IST
 
 - **Progression**: `ccb79be` --> `01c1d71` --> `8aa1279`
