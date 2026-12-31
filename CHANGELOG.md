@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3c73380] - 2026-12-31 13:05:03 IST
+
+- **Progression**: `7658844` --> `b99afd5` --> `3c73380`
+- **Old Commit Hash**: `7658844` (changelog commit: `b99afd5`)
+- **New Commit Hash**: `3c73380`
+- **Timestamp (IST)**: `2026-12-31 13:05:03 IST`
+- **Commit Message**: `emergency assistance`
+
+### Progression Summary
+Added `sc_emergency_screen.dart` with oversized **SOS Alert (Demo)** and **Call for Help (Demo)** buttons (`104dp` height) and 5 predefined emergency message cards.
+Added mandatory confirmation dialogs and a persistent `DEMO MODE — SIMULATED ACTIONS ONLY` banner so no simulated action ever pretends a real emergency call or SMS was completed.
+Added `ScRoutes.emergency` in `sc_routes.dart` and wired the **Emergency (Demo)** sidebar item and push route in `sc_shell.dart`.
+Committed the staged keylogger log update (`2026-12-31__13-00-06.log`, 4 files, 393 insertions, 1 deletion).
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-06.log` (186 bytes on disk), records running `git add .` and invoking `/commit` with message `emergency assistance`.
+The recorded editor and Git actions match the emergency assistance files committed in `3c73380`.
+No unexpected manual source edits appear in the log outside the staging and commit commands.
+
+---
+
 ## [7658844] - 2026-12-31 13:02:42 IST
 
 - **Progression**: `26cc627` --> `8a12ab7` --> `7658844`
