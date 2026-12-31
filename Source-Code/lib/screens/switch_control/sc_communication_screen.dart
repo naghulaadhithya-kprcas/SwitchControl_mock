@@ -24,18 +24,19 @@ class ScCommunicationScreen extends StatefulWidget {
 
 class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
   final TextEditingController _composer = TextEditingController();
+  final List<String> _selectedPhrases = [];
   String _category = 'All';
   String? _lastSpoken;
 
   static const _phrases = [
-    (text: 'Hello everyone', category: 'Everyday', icon: LucideIcons.hand),
-    (text: 'Yes, please', category: 'Everyday', icon: LucideIcons.circleCheck),
-    (text: 'No, thank you', category: 'Everyday', icon: LucideIcons.x),
-    (text: 'Thank you so much', category: 'Everyday', icon: LucideIcons.sparkles),
+    (text: 'Hello', category: 'Everyday', icon: LucideIcons.hand),
+    (text: 'Yes', category: 'Everyday', icon: LucideIcons.circleCheck),
+    (text: 'No', category: 'Everyday', icon: LucideIcons.x),
+    (text: 'Help', category: 'Urgent', icon: LucideIcons.bell),
+    (text: 'Thank you', category: 'Everyday', icon: LucideIcons.sparkles),
+    (text: 'I need assistance', category: 'Urgent', icon: LucideIcons.shield),
     (text: 'I need water', category: 'Needs', icon: LucideIcons.coffee),
     (text: 'Please wait a moment', category: 'Needs', icon: LucideIcons.clock),
-    (text: 'Can we take a break?', category: 'Needs', icon: LucideIcons.bed),
-    (text: 'I need help now', category: 'Urgent', icon: LucideIcons.bell),
   ];
 
   static const _contacts = [
@@ -48,6 +49,18 @@ class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
   void dispose() {
     _composer.dispose();
     super.dispose();
+  }
+
+  void _selectPhrase(String phrase) {
+    setState(() {
+      _selectedPhrases.add(phrase);
+      _lastSpoken = phrase;
+    });
+    widget.controller.triggerQuickAction(
+      'Selected phrase: "$phrase"',
+      source: 'Communication',
+    );
+    widget.onAnnounce('Added "$phrase" to message');
   }
 
   void _speak(String message) {
@@ -119,18 +132,45 @@ class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
                         children: [
                           ScStatusPill(
                             icon: LucideIcons.volume2,
-                            label: _lastSpoken == null
-                                ? 'SPEECH READY'
-                                : 'LAST SPOKEN',
+                            label: _selectedPhrases.isEmpty
+                                ? 'MESSAGE AREA'
+                                : 'MESSAGE (${_selectedPhrases.length})',
                             foreground: Colors.white,
                             background: Colors.white.withValues(alpha: 0.16),
                             borderColor: Colors.white.withValues(alpha: 0.2),
                           ),
+                          const Spacer(),
+                          if (_selectedPhrases.isNotEmpty) ...[
+                            TextButton.icon(
+                              onPressed: () => setState(
+                                () => _selectedPhrases.removeLast(),
+                              ),
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.white,
+                              ),
+                              icon: const Icon(LucideIcons.arrowLeft, size: 16),
+                              label: const Text('Undo'),
+                            ),
+                            TextButton.icon(
+                              onPressed: () => setState(() {
+                                _selectedPhrases.clear();
+                                _lastSpoken = null;
+                              }),
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.white,
+                              ),
+                              icon: const Icon(LucideIcons.trash2, size: 16),
+                              label: const Text('Clear'),
+                            ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        _lastSpoken ?? 'Select a phrase below to speak clearly.',
+                        _selectedPhrases.isNotEmpty
+                            ? _selectedPhrases.join(' • ')
+                            : (_lastSpoken ??
+                                'Select a phrase below to build your message.'),
                         style: textTheme.headlineSmall?.copyWith(
                           color: Colors.white,
                         ),
@@ -208,7 +248,7 @@ class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
                           reduceMotion: settings.reduceMotion,
                           selected: _lastSpoken == phrase.text,
                           padding: const EdgeInsets.all(16),
-                          onTap: () => _speak(phrase.text),
+                          onTap: () => _selectPhrase(phrase.text),
                           semanticLabel: 'Speak phrase: ${phrase.text}',
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

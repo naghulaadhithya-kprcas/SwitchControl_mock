@@ -58,6 +58,16 @@ void main() {
     await tester.tap(find.text('Communication').last);
     await tester.pumpAndSettle();
     expect(find.text('Quick Contacts'), findsOneWidget);
+    expect(find.text('Hello'), findsOneWidget);
+    expect(find.text('Yes'), findsOneWidget);
+    expect(find.text('No'), findsOneWidget);
+    expect(find.text('Help'), findsOneWidget);
+    expect(find.text('Thank you'), findsOneWidget);
+    expect(find.text('I need assistance'), findsOneWidget);
+
+    await tester.tap(find.text('Hello'));
+    await tester.pump();
+    expect(find.text('MESSAGE (1)'), findsOneWidget);
 
     await tester.tap(find.text('Media').last);
     await tester.pumpAndSettle();
