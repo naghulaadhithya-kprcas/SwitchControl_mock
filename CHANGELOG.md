@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [26cc627] - 2026-12-31 13:01:04 IST
+
+- **Progression**: `6145445` --> `0a4715c` --> `26cc627`
+- **Old Commit Hash**: `6145445` (changelog commit: `0a4715c`)
+- **New Commit Hash**: `26cc627`
+- **Timestamp (IST)**: `2026-12-31 13:01:04 IST`
+- **Commit Message**: `test to speech`
+
+### Progression Summary
+Added browser-supported speech synthesis via `speech_service.dart`, `speech_service_web.dart` (`window.speechSynthesis`), and `speech_service_stub.dart` for non-web/VM targets.
+Extended `SwitchControlSettings` with `ttsVoice`, `ttsPitch`, `ttsRate`, and `ttsVolume`, and wired `speakText()`, `stopSpeech()`, and `availableVoices` in `switch_control_controller.dart`.
+Updated `sc_communication_screen.dart` to read selected phrases aloud, added **Repeat** and **Stop** buttons, and added a **Speech Controls** card with Voice, Pitch, Rate, and Volume controls.
+Updated `test/switch_control_test.dart` and committed the staged keylogger logs (`2026-12-31__12-13-19.log` and `2026-12-31__13-00-06.log`, 9 files, 391 insertions, 3 deletions).
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-06.log` (60 bytes on disk; empty at staging time), records running `git add .` and invoking `/commit` with message `test to speech`.
+The preceding log, `2026-12-31__12-13-19.log` (4,895 bytes), covers the earlier session through 12:59.
+The recorded editor and Git actions match the text-to-speech files committed in `26cc627`.
+No unexpected manual source edits appear in the log outside the staging and commit commands.
+
+---
+
 ## [6145445] - 2026-12-31 12:59:07 IST
 
 - **Progression**: `f1c2ba8` --> `b2bdbfd` --> `6145445`
