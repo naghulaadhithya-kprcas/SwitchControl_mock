@@ -265,12 +265,13 @@ class SwitchControlController extends ChangeNotifier {
         AccessibilitySwitch(
           id: 'sw_space',
           name: 'Space Bar Key',
-          triggerHint: 'Single press • Keyboard / USB switch',
+          triggerHint: 'Single press • Wired USB keyboard',
           source: SwitchSourceType.external,
           action: SwitchActionType.selectItem,
           enabled: true,
-          triggerCount: 8,
-          lastTriggered: DateTime.now().subtract(const Duration(minutes: 6)),
+          triggerCount: 18,
+          connectionLabel: 'USB Ready',
+          lastTriggered: DateTime.now().subtract(const Duration(minutes: 4)),
         ),
         AccessibilitySwitch(
           id: 'sw_pedal',
@@ -279,8 +280,10 @@ class SwitchControlController extends ChangeNotifier {
           source: SwitchSourceType.external,
           action: SwitchActionType.moveNext,
           enabled: true,
-          triggerCount: 5,
-          lastTriggered: DateTime.now().subtract(const Duration(minutes: 14)),
+          triggerCount: 12,
+          batteryPercent: 86,
+          connectionLabel: 'Connected',
+          lastTriggered: DateTime.now().subtract(const Duration(minutes: 9)),
         ),
         AccessibilitySwitch(
           id: 'sw_screen',
@@ -289,8 +292,9 @@ class SwitchControlController extends ChangeNotifier {
           source: SwitchSourceType.screen,
           action: SwitchActionType.selectItem,
           enabled: true,
-          triggerCount: 4,
-          lastTriggered: DateTime.now().subtract(const Duration(minutes: 28)),
+          triggerCount: 9,
+          connectionLabel: 'Active',
+          lastTriggered: DateTime.now().subtract(const Duration(minutes: 22)),
         ),
         AccessibilitySwitch(
           id: 'sw_head',
@@ -299,7 +303,8 @@ class SwitchControlController extends ChangeNotifier {
           source: SwitchSourceType.camera,
           action: SwitchActionType.moveNext,
           enabled: false,
-          triggerCount: 2,
+          triggerCount: 3,
+          connectionLabel: 'Standby',
           lastTriggered: DateTime.now().subtract(const Duration(hours: 3)),
         ),
         AccessibilitySwitch(
@@ -309,8 +314,9 @@ class SwitchControlController extends ChangeNotifier {
           source: SwitchSourceType.camera,
           action: SwitchActionType.speakScreen,
           enabled: true,
-          triggerCount: 3,
-          lastTriggered: DateTime.now().subtract(const Duration(hours: 1)),
+          triggerCount: 7,
+          connectionLabel: 'Ready',
+          lastTriggered: DateTime.now().subtract(const Duration(minutes: 41)),
         ),
       ];
 
@@ -380,13 +386,25 @@ class SwitchControlController extends ChangeNotifier {
           id: 'log_2',
           title: 'Selected "Read Aloud" tile',
           sourceLabel: 'Space Bar Key',
-          timestamp: DateTime.now().subtract(const Duration(minutes: 11)),
+          timestamp: DateTime.now().subtract(const Duration(minutes: 9)),
         ),
         ActionLogEntry(
           id: 'log_3',
+          title: 'Stepped to next control group',
+          sourceLabel: 'Bluetooth Foot Pedal',
+          timestamp: DateTime.now().subtract(const Duration(minutes: 17)),
+        ),
+        ActionLogEntry(
+          id: 'log_4',
           title: 'Activated "Everyday Gentle" profile',
           sourceLabel: 'Profile',
           timestamp: DateTime.now().subtract(const Duration(minutes: 25)),
+        ),
+        ActionLogEntry(
+          id: 'log_5',
+          title: 'High-visibility focus ring enabled',
+          sourceLabel: 'Settings',
+          timestamp: DateTime.now().subtract(const Duration(minutes: 48)),
         ),
       ];
 }

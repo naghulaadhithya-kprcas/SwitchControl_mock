@@ -61,6 +61,8 @@ class AccessibilitySwitch {
     this.enabled = true,
     this.triggerCount = 0,
     this.lastTriggered,
+    this.batteryPercent,
+    this.connectionLabel = 'Connected',
   });
 
   final String id;
@@ -71,6 +73,8 @@ class AccessibilitySwitch {
   final bool enabled;
   final int triggerCount;
   final DateTime? lastTriggered;
+  final int? batteryPercent;
+  final String connectionLabel;
 
   AccessibilitySwitch copyWith({
     String? id,
@@ -81,6 +85,8 @@ class AccessibilitySwitch {
     bool? enabled,
     int? triggerCount,
     DateTime? lastTriggered,
+    int? batteryPercent,
+    String? connectionLabel,
   }) {
     return AccessibilitySwitch(
       id: id ?? this.id,
@@ -91,6 +97,8 @@ class AccessibilitySwitch {
       enabled: enabled ?? this.enabled,
       triggerCount: triggerCount ?? this.triggerCount,
       lastTriggered: lastTriggered ?? this.lastTriggered,
+      batteryPercent: batteryPercent ?? this.batteryPercent,
+      connectionLabel: connectionLabel ?? this.connectionLabel,
     );
   }
 
@@ -103,6 +111,8 @@ class AccessibilitySwitch {
         'enabled': enabled,
         'triggerCount': triggerCount,
         'lastTriggered': lastTriggered?.toIso8601String(),
+        'batteryPercent': batteryPercent,
+        'connectionLabel': connectionLabel,
       };
 
   factory AccessibilitySwitch.fromJson(Map<String, dynamic> json) {
@@ -123,6 +133,8 @@ class AccessibilitySwitch {
       lastTriggered: json['lastTriggered'] != null
           ? DateTime.tryParse(json['lastTriggered'] as String)
           : null,
+      batteryPercent: json['batteryPercent'] as int?,
+      connectionLabel: json['connectionLabel'] as String? ?? 'Connected',
     );
   }
 }

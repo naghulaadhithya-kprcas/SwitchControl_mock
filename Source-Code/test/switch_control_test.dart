@@ -12,7 +12,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('SwitchControl'), findsWidgets);
+    expect(find.text('Scanning Status'), findsOneWidget);
     expect(find.text('Quick Actions'), findsOneWidget);
+    expect(find.text('Connected Input Devices'), findsOneWidget);
+    expect(find.text('Recent Activities'), findsOneWidget);
+    expect(find.text('Explore Features'), findsOneWidget);
     expect(find.text('Switches'), findsOneWidget);
     expect(find.text('Scan'), findsOneWidget);
     expect(find.text('Profiles'), findsOneWidget);

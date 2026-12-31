@@ -6,14 +6,16 @@ import '../../models/accessibility_models.dart';
 import '../../providers/switch_control_controller.dart';
 import '../../theme/switch_control_theme.dart';
 import '../../widgets/sc_brand_mark.dart';
-import '../../widgets/sc_card.dart';
-import '../../widgets/sc_icon_helpers.dart';
+import '../../widgets/sc_connected_devices_card.dart';
+import '../../widgets/sc_feature_cards_grid.dart';
 import '../../widgets/sc_metric_tile.dart';
 import '../../widgets/sc_quick_action_card.dart';
+import '../../widgets/sc_recent_activity_card.dart';
+import '../../widgets/sc_scanning_status_card.dart';
 import '../../widgets/sc_section_header.dart';
 import '../../widgets/sc_status_pill.dart';
 
-/// Primary accessibility dashboard for SwitchControl.
+/// Professional SwitchControl accessibility dashboard.
 class ScHomeScreen extends StatefulWidget {
   const ScHomeScreen({
     super.key,
@@ -33,10 +35,17 @@ class ScHomeScreen extends StatefulWidget {
 class _ScHomeScreenState extends State<ScHomeScreen> {
   String? _activeQuickAction;
 
-  void _runQuickAction(String id, String label) {
+  String _greetingForNow() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  void _runQuickAction(String id, String label, {String? announcement}) {
     setState(() => _activeQuickAction = id);
     widget.controller.triggerQuickAction(label);
-    widget.onAnnounce('$label triggered');
+    widget.onAnnounce(announcement ?? '$label triggered');
     Future.delayed(const Duration(milliseconds: 520), () {
       if (mounted && _activeQuickAction == id) {
         setState(() => _activeQuickAction = null);
@@ -84,25 +93,20 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
     final disableAnim =
         settings.reduceMotion || MediaQuery.disableAnimationsOf(context);
     final profile = controller.activeProfile;
+    final active = settings.masterEnabled;
 
     final quickActions = [
       (
-        id: 'home',
-        icon: LucideIcons.house,
-        label: 'Home',
-        subtitle: 'Return to start',
+        id: 'scan',
+        icon: LucideIcons.scan,
+        label: 'Live Scan',
+        subtitle: 'Open scan sandbox',
       ),
       (
-        id: 'select',
-        icon: LucideIcons.pointer,
-        label: 'Select',
-        subtitle: 'Confirm focused item',
-      ),
-      (
-        id: 'back',
-        icon: LucideIcons.arrowLeft,
-        label: 'Back',
-        subtitle: 'Previous screen',
+        id: 'switches',
+        icon: LucideIcons.slidersHorizontal,
+        label: 'Manage Switches',
+        subtitle: 'Pair or test inputs',
       ),
       (
         id: 'speak',
@@ -111,16 +115,22 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
         subtitle: 'Read active content',
       ),
       (
-        id: 'scroll',
-        icon: LucideIcons.arrowDown,
-        label: 'Scroll Down',
-        subtitle: 'Advance page view',
+        id: 'select',
+        icon: LucideIcons.pointer,
+        label: 'Select Item',
+        subtitle: 'Confirm focused tile',
       ),
       (
-        id: 'scan',
-        icon: LucideIcons.scan,
-        label: 'Live Scan',
-        subtitle: 'Open scan sandbox',
+        id: 'profiles',
+        icon: LucideIcons.layers,
+        label: 'Switch Profile',
+        subtitle: profile.name,
+      ),
+      (
+        id: 'pause',
+        icon: active ? LucideIcons.pause : LucideIcons.play,
+        label: active ? 'Pause Control' : 'Resume Control',
+        subtitle: active ? 'Hold auto-scanning' : 'Start scanning again',
       ),
     ];
 
@@ -133,8 +143,10 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final isWide = width >= 860;
-            final metricCols = width >= 860 ? 4 : 2;
+            final isSplitWide = width >= 960;
+            final metricCols = isWide ? 4 : 2;
             final actionCols = width >= 920 ? 3 : 2;
+            final featureCols = isWide ? 4 : 2;
             final gap = isWide ? 16.0 : 12.0;
 
             return ListView(
@@ -145,8 +157,8 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                 32,
               ),
               children: [
-                _buildHeader(context, controller, isDark),
-                const SizedBox(height: 22),
+                _buildWelcomeHeader(context, controller, isDark),
+                const SizedBox(height: 20),
                 _buildHeroCard(
                   context,
                   controller: controller,
@@ -154,7 +166,7 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                   isWide: isWide,
                   disableAnim: disableAnim,
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 20),
                 _ResponsiveWrapGrid(
                   columns: metricCols,
                   spacing: gap,
@@ -193,12 +205,18 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 26),
+                ScScanningStatusCard(
+                  settings: settings,
+                  onOpenScanner: () => widget.onNavigate(2),
+                  onToggleMaster: _handleMasterToggle,
+                ),
                 const SizedBox(height: 28),
                 ScSectionHeader(
                   title: 'Quick Actions',
-                  subtitle: 'Large, high-clarity targets ready for one-tap control',
-                  actionLabel: 'Live Scan',
-                  onAction: () => widget.onNavigate(2),
+                  subtitle: 'Large accessible targets with instant feedback',
+                  actionLabel: 'Settings',
+                  onAction: () => widget.onNavigate(4),
                 ),
                 const SizedBox(height: 14),
                 _ResponsiveWrapGrid(
@@ -214,37 +232,98 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                         highContrast: settings.highContrast,
                         reduceMotion: settings.reduceMotion,
                         onTap: () {
-                          if (item.id == 'scan') {
-                            widget.onNavigate(2);
-                          } else {
-                            _runQuickAction(item.id, item.label);
+                          switch (item.id) {
+                            case 'scan':
+                              widget.onNavigate(2);
+                            case 'switches':
+                              widget.onNavigate(1);
+                            case 'profiles':
+                              widget.onNavigate(3);
+                            case 'pause':
+                              _handleMasterToggle(!active);
+                            case 'speak':
+                              _runQuickAction(
+                                item.id,
+                                'Speak Screen activated',
+                                announcement:
+                                    'Reading screen aloud: ${profile.name} profile active.',
+                              );
+                            default:
+                              _runQuickAction(item.id, item.label);
                           }
                         },
                       ),
                   ],
                 ),
                 const SizedBox(height: 28),
-                if (isWide)
+                if (isSplitWide)
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         flex: 3,
-                        child: _buildProfileSpotlight(context, profile),
+                        child: ScConnectedDevicesCard(
+                          switches: controller.switches,
+                          highContrast: settings.highContrast,
+                          onManageAll: () => widget.onNavigate(1),
+                          onTestSwitch: (sw) {
+                            controller.triggerSwitch(sw.id);
+                            widget.onAnnounce(
+                              '${sw.name} triggered ${sw.action.label}',
+                            );
+                          },
+                        ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
                         flex: 2,
-                        child: _buildRecentActivity(context, controller),
+                        child: ScRecentActivityCard(
+                          entries: controller.history,
+                          highContrast: settings.highContrast,
+                          onClear: () {
+                            controller.clearHistory();
+                            widget.onAnnounce('Activity history cleared');
+                          },
+                        ),
                       ),
                     ],
                   )
                 else ...[
-                  _buildProfileSpotlight(context, profile),
+                  ScConnectedDevicesCard(
+                    switches: controller.switches,
+                    highContrast: settings.highContrast,
+                    onManageAll: () => widget.onNavigate(1),
+                    onTestSwitch: (sw) {
+                      controller.triggerSwitch(sw.id);
+                      widget.onAnnounce(
+                        '${sw.name} triggered ${sw.action.label}',
+                      );
+                    },
+                  ),
                   const SizedBox(height: 16),
-                  _buildRecentActivity(context, controller),
+                  ScRecentActivityCard(
+                    entries: controller.history,
+                    highContrast: settings.highContrast,
+                    onClear: () {
+                      controller.clearHistory();
+                      widget.onAnnounce('Activity history cleared');
+                    },
+                  ),
                 ],
-                const SizedBox(height: 8),
+                const SizedBox(height: 28),
+                const ScSectionHeader(
+                  title: 'Explore Features',
+                  subtitle: 'Jump straight into every SwitchControl workspace',
+                ),
+                const SizedBox(height: 14),
+                ScFeatureCardsGrid(
+                  columns: featureCols,
+                  spacing: gap,
+                  highContrast: settings.highContrast,
+                  reduceMotion: settings.reduceMotion,
+                  onNavigate: widget.onNavigate,
+                ),
+                const SizedBox(height: 16),
                 Center(
                   child: Text(
                     'Tip: Press Space or Enter in Live Scan to trigger your active switch.',
@@ -260,7 +339,7 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
     );
   }
 
-  Widget _buildHeader(
+  Widget _buildWelcomeHeader(
     BuildContext context,
     SwitchControlController controller,
     bool isDark,
@@ -280,15 +359,15 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  SwitchControlConstants.appName,
-                  style: textTheme.headlineMedium,
+                  '${_greetingForNow()}, welcome back',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: c.purple,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 Text(
-                  SwitchControlConstants.appTagline,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: c.textSecondary,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  SwitchControlConstants.appName,
+                  style: textTheme.headlineMedium,
                 ),
               ],
             ),
@@ -330,7 +409,8 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
           toggled: settings.highContrast,
           label: 'Toggle high contrast mode',
           child: Tooltip(
-            message: settings.highContrast ? 'Standard contrast' : 'High contrast',
+            message:
+                settings.highContrast ? 'Standard contrast' : 'High contrast',
             child: Material(
               color: settings.highContrast ? c.purple : c.surfaceCard,
               shape: RoundedRectangleBorder(
@@ -402,7 +482,8 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
               ScStatusPill(
                 label: active ? 'ACTIVE & READY' : 'PAUSED',
                 showDot: true,
-                foreground: active ? const Color(0xFF6EE7B7) : const Color(0xFFFCD34D),
+                foreground:
+                    active ? const Color(0xFF6EE7B7) : const Color(0xFFFCD34D),
                 background: Colors.white.withValues(alpha: 0.14),
                 borderColor: Colors.white.withValues(alpha: 0.18),
               ),
@@ -469,165 +550,6 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
         ],
       ),
     );
-  }
-
-  Widget _buildProfileSpotlight(BuildContext context, ControlProfile profile) {
-    final c = context.scColors;
-    final textTheme = Theme.of(context).textTheme;
-    final settings = widget.controller.settings;
-
-    return ScCard(
-      highContrast: settings.highContrast,
-      onTap: () => widget.onNavigate(3),
-      semanticLabel: 'Active profile ${profile.name}. Tap to switch profiles.',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: c.purpleSoft,
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Icon(
-                  profileIconForKey(profile.iconKey),
-                  color: c.purple,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'ACTIVE PROFILE',
-                      style: textTheme.labelMedium?.copyWith(
-                        color: c.purple,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                    Text(profile.name, style: textTheme.titleLarge),
-                  ],
-                ),
-              ),
-              Icon(LucideIcons.chevronRight, color: c.textSecondary, size: 20),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(profile.description, style: textTheme.bodyMedium),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              ScStatusPill(
-                icon: scanModeIcon(profile.scanMode),
-                label: profile.scanMode.label,
-                foreground: c.purple,
-                background: c.purpleSoft,
-              ),
-              ScStatusPill(
-                icon: LucideIcons.timer,
-                label: '${profile.scanIntervalSec.toStringAsFixed(1)}s step',
-                foreground: c.textPrimary,
-                background: c.surfaceSubtle,
-              ),
-              ScStatusPill(
-                icon: profile.speechEnabled
-                    ? LucideIcons.volume2
-                    : LucideIcons.volumeX,
-                label: profile.speechEnabled ? 'Speech On' : 'Speech Off',
-                foreground: profile.speechEnabled ? c.success : c.textSecondary,
-                background:
-                    profile.speechEnabled ? c.successSoft : c.surfaceSubtle,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRecentActivity(
-    BuildContext context,
-    SwitchControlController controller,
-  ) {
-    final c = context.scColors;
-    final textTheme = Theme.of(context).textTheme;
-    final entries = controller.history.take(3).toList();
-
-    return ScCard(
-      highContrast: controller.settings.highContrast,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(LucideIcons.clock, size: 18, color: c.purple),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text('Recent Activity', style: textTheme.titleMedium),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          if (entries.isEmpty)
-            Text(
-              'No actions recorded yet. Try a quick action above.',
-              style: textTheme.bodyMedium,
-            )
-          else
-            for (var i = 0; i < entries.length; i++) ...[
-              if (i > 0) Divider(height: 18, color: c.border),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    margin: const EdgeInsets.only(top: 7),
-                    decoration: BoxDecoration(
-                      color: i == 0 ? c.purple : c.textSecondary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          entries[i].title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${entries[i].sourceLabel} • ${_formatRelative(entries[i].timestamp)}',
-                          style: textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-        ],
-      ),
-    );
-  }
-
-  String _formatRelative(DateTime timestamp) {
-    final diff = DateTime.now().difference(timestamp);
-    if (diff.inSeconds < 45) return 'just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
   }
 }
 
