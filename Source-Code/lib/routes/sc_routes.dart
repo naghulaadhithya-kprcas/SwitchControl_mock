@@ -11,4 +11,5 @@ abstract final class ScRoutes {
   // Secondary workspace identifiers (preserved from earlier milestones).
   static const int switches = 10;
   static const int profiles = 11;
+  static const int emergency = 12;
 }

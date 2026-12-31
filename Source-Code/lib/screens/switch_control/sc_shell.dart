@@ -8,6 +8,7 @@ import '../../routes/sc_routes.dart';
 import '../../theme/switch_control_theme.dart';
 import '../../widgets/sc_brand_mark.dart';
 import 'sc_communication_screen.dart';
+import 'sc_emergency_screen.dart';
 import 'sc_home_screen.dart';
 import 'sc_media_screen.dart';
 import 'sc_profiles_screen.dart';
@@ -170,6 +171,33 @@ class _ScShellState extends State<ScShell> {
               child: ListenableBuilder(
                 listenable: widget.controller,
                 builder: (_, _) => ScProfilesScreen(
+                  controller: widget.controller,
+                  onAnnounce: _announce,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (routeId == ScRoutes.emergency) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(
+            appBar: AppBar(
+              title: const Text('Emergency Assistance'),
+              leading: IconButton(
+                tooltip: 'Back',
+                icon: const Icon(LucideIcons.arrowLeft),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            body: SafeArea(
+              child: ListenableBuilder(
+                listenable: widget.controller,
+                builder: (_, _) => ScEmergencyScreen(
                   controller: widget.controller,
                   onAnnounce: _announce,
                 ),
@@ -448,6 +476,16 @@ class _ScShellState extends State<ScShell> {
                       selected: false,
                       extended: extended,
                       onTap: () => _navigateTo(ScRoutes.profiles),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
+                    child: _RailItem(
+                      icon: LucideIcons.shield,
+                      label: 'Emergency (Demo)',
+                      selected: false,
+                      extended: extended,
+                      onTap: () => _navigateTo(ScRoutes.emergency),
                     ),
                   ),
                 ],
