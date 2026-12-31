@@ -92,6 +92,54 @@ class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
     widget.onAnnounce('Speech stopped');
   }
 
+  List<String> _wordSuggestions() {
+    final text = _selectedPhrases.isNotEmpty
+        ? _selectedPhrases.last.toLowerCase()
+        : _composer.text.trim().toLowerCase();
+    if (text.contains('hello')) {
+      return const ['everyone', 'friend', 'good morning', 'how are you?'];
+    }
+    if (text.contains('need') || text.contains('help') || text.contains('assistance')) {
+      return const ['water', 'now', 'please', 'rest', 'medicine'];
+    }
+    if (text.contains('thank')) {
+      return const ['so much', 'for helping', 'very much', 'you'];
+    }
+    return const ['please', 'thank you', 'right now', 'okay', 'wait'];
+  }
+
+  Widget _buildWordSuggestions(BuildContext context) {
+    final c = context.scColors;
+    final textTheme = Theme.of(context).textTheme;
+    final suggestions = _wordSuggestions();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Word Suggestions',
+          style: textTheme.titleSmall?.copyWith(color: c.textSecondary),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final word in suggestions)
+              ActionChip(
+                avatar: Icon(LucideIcons.plus, size: 15, color: c.purple),
+                label: Text(
+                  word,
+                  style: textTheme.labelLarge?.copyWith(color: c.textPrimary),
+                ),
+                onPressed: () => _selectPhrase(word),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = widget.controller.settings;
@@ -164,6 +212,8 @@ class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 16),
+                _buildWordSuggestions(context),
                 const SizedBox(height: 20),
                 _buildSpeechControlsCard(context),
                 const SizedBox(height: 20),
@@ -220,8 +270,10 @@ class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
                             ? _selectedPhrases.join(' • ')
                             : (_lastSpoken ??
                                 'Select a phrase below to build your message.'),
-                        style: textTheme.headlineSmall?.copyWith(
+                        style: textTheme.headlineMedium?.copyWith(
                           color: Colors.white,
+                          fontSize: 24,
+                          height: 1.3,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -297,6 +349,8 @@ class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 16),
+                _buildWordSuggestions(context),
                 const SizedBox(height: 20),
                 _buildSpeechControlsCard(context),
                 const SizedBox(height: 24),
@@ -344,6 +398,8 @@ class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 16),
+                _buildWordSuggestions(context),
                 const SizedBox(height: 20),
                 _buildSpeechControlsCard(context),
                 const SizedBox(height: 16),
@@ -587,6 +643,54 @@ class _TtsSliderRow extends StatelessWidget {
   final double min;
   final double max;
   final ValueChanged<double> onChanged;
+
+  List<String> _wordSuggestions() {
+    final text = _selectedPhrases.isNotEmpty
+        ? _selectedPhrases.last.toLowerCase()
+        : _composer.text.trim().toLowerCase();
+    if (text.contains('hello')) {
+      return const ['everyone', 'friend', 'good morning', 'how are you?'];
+    }
+    if (text.contains('need') || text.contains('help') || text.contains('assistance')) {
+      return const ['water', 'now', 'please', 'rest', 'medicine'];
+    }
+    if (text.contains('thank')) {
+      return const ['so much', 'for helping', 'very much', 'you'];
+    }
+    return const ['please', 'thank you', 'right now', 'okay', 'wait'];
+  }
+
+  Widget _buildWordSuggestions(BuildContext context) {
+    final c = context.scColors;
+    final textTheme = Theme.of(context).textTheme;
+    final suggestions = _wordSuggestions();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Word Suggestions',
+          style: textTheme.titleSmall?.copyWith(color: c.textSecondary),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final word in suggestions)
+              ActionChip(
+                avatar: Icon(LucideIcons.plus, size: 15, color: c.purple),
+                label: Text(
+                  word,
+                  style: textTheme.labelLarge?.copyWith(color: c.textPrimary),
+                ),
+                onPressed: () => _selectPhrase(word),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

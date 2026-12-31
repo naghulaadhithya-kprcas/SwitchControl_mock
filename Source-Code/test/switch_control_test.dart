@@ -68,6 +68,7 @@ void main() {
     await tester.tap(find.text('Hello'));
     await tester.pump();
     expect(find.text('MESSAGE (1)'), findsOneWidget);
+    expect(find.text('Word Suggestions'), findsOneWidget);
     expect(find.text('Speech Controls'), findsOneWidget);
     expect(find.text('Repeat'), findsOneWidget);
     expect(find.text('Stop'), findsWidgets);
