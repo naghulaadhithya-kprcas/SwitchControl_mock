@@ -109,6 +109,30 @@ void main() {
     expect(parsed.visualFeedbackEnabled, isTrue);
     expect(parsed.keyboardNavEnabled, isTrue);
     expect(parsed.largeTextEnabled, isFalse);
+    expect(parsed.singleSwitchKeyIds, containsAll(['space', 'enter']));
+  });
+
+  test('Single-switch repeat delay prevents accidental double selection', () {
+    SharedPreferences.setMockInitialValues({});
+    final controller = SwitchControlController();
+    final t0 = DateTime(2026, 12, 31, 12, 0, 0);
+
+    expect(controller.trySingleSwitchSelect(now: t0), isTrue);
+    // Within 0.6s default repeatDelaySec -> blocked.
+    expect(
+      controller.trySingleSwitchSelect(
+        now: t0.add(const Duration(milliseconds: 200)),
+      ),
+      isFalse,
+    );
+    // After cooldown -> allowed.
+    expect(
+      controller.trySingleSwitchSelect(
+        now: t0.add(const Duration(milliseconds: 700)),
+      ),
+      isTrue,
+    );
+    controller.dispose();
   });
 
   testWidgets('SwitchControl renders extended navy sidebar on desktop', (tester) async {

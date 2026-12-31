@@ -26,6 +26,7 @@ class SwitchControlController extends ChangeNotifier {
   int _actionsToday = 0;
   String? _lastAnnouncement;
   DateTime? _lastSavedAt;
+  DateTime? _lastSelectionAt;
   bool _hydrated = false;
 
   SwitchControlSettings get settings => _settings;
@@ -124,6 +125,29 @@ class SwitchControlController extends ChangeNotifier {
 
   void toggleKeyboardNavigation(bool value) {
     updateSettings((s) => s.copyWith(keyboardNavEnabled: value));
+  }
+
+  void toggleSingleSwitchKey(String keyId) {
+    final current = List<String>.from(_settings.singleSwitchKeyIds);
+    if (current.contains(keyId)) {
+      if (current.length <= 1) return; // Keep at least one trigger key.
+      current.remove(keyId);
+    } else {
+      current.add(keyId);
+    }
+    updateSettings((s) => s.copyWith(singleSwitchKeyIds: current));
+  }
+
+  /// Guards against accidental repeated selections using `repeatDelaySec`.
+  bool trySingleSwitchSelect({DateTime? now}) {
+    final timestamp = now ?? DateTime.now();
+    final cooldownMs = (_settings.repeatDelaySec * 1000).round();
+    if (_lastSelectionAt != null &&
+        timestamp.difference(_lastSelectionAt!).inMilliseconds < cooldownMs) {
+      return false;
+    }
+    _lastSelectionAt = timestamp;
+    return true;
   }
 
   void setTextScale(double scale) {

@@ -250,6 +250,7 @@ class SwitchControlSettings {
     this.soundEnabled = false,
     this.visualFeedbackEnabled = true,
     this.keyboardNavEnabled = true,
+    this.singleSwitchKeyIds = const ['space', 'enter'],
     this.largeFocusBorder = true,
     this.confirmBeforeDisable = true,
     this.scanMode = ScanMode.auto,
@@ -270,6 +271,7 @@ class SwitchControlSettings {
   final bool soundEnabled;
   final bool visualFeedbackEnabled;
   final bool keyboardNavEnabled;
+  final List<String> singleSwitchKeyIds;
   final bool largeFocusBorder;
   final bool confirmBeforeDisable;
   final ScanMode scanMode;
@@ -292,6 +294,7 @@ class SwitchControlSettings {
     bool? soundEnabled,
     bool? visualFeedbackEnabled,
     bool? keyboardNavEnabled,
+    List<String>? singleSwitchKeyIds,
     bool? largeFocusBorder,
     bool? confirmBeforeDisable,
     ScanMode? scanMode,
@@ -313,6 +316,7 @@ class SwitchControlSettings {
       visualFeedbackEnabled:
           visualFeedbackEnabled ?? this.visualFeedbackEnabled,
       keyboardNavEnabled: keyboardNavEnabled ?? this.keyboardNavEnabled,
+      singleSwitchKeyIds: singleSwitchKeyIds ?? this.singleSwitchKeyIds,
       largeFocusBorder: largeFocusBorder ?? this.largeFocusBorder,
       confirmBeforeDisable: confirmBeforeDisable ?? this.confirmBeforeDisable,
       scanMode: scanMode ?? this.scanMode,
@@ -335,6 +339,7 @@ class SwitchControlSettings {
         'soundEnabled': soundEnabled,
         'visualFeedbackEnabled': visualFeedbackEnabled,
         'keyboardNavEnabled': keyboardNavEnabled,
+        'singleSwitchKeyIds': singleSwitchKeyIds,
         'largeFocusBorder': largeFocusBorder,
         'confirmBeforeDisable': confirmBeforeDisable,
         'scanMode': scanMode.name,
@@ -360,6 +365,10 @@ class SwitchControlSettings {
       soundEnabled: json['soundEnabled'] as bool? ?? false,
       visualFeedbackEnabled: json['visualFeedbackEnabled'] as bool? ?? true,
       keyboardNavEnabled: json['keyboardNavEnabled'] as bool? ?? true,
+      singleSwitchKeyIds: (json['singleSwitchKeyIds'] as List<dynamic>?)
+              ?.whereType<String>()
+              .toList() ??
+          const ['space', 'enter'],
       largeFocusBorder: json['largeFocusBorder'] as bool? ?? true,
       confirmBeforeDisable: json['confirmBeforeDisable'] as bool? ?? true,
       scanMode: ScanMode.values.firstWhere(

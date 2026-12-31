@@ -422,6 +422,42 @@ class _ScSettingsScreenState extends State<ScSettingsScreen> {
                         },
                       ),
                       const SizedBox(height: 16),
+                      Text(
+                        'Single-Switch Trigger Keys',
+                        style: textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Choose which keys trigger universal selection (with ${settings.repeatDelaySec.toStringAsFixed(1)}s repeat guard).',
+                        style: textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final k in const [
+                            ('space', 'Space'),
+                            ('enter', 'Enter'),
+                            ('keyJ', 'J Key'),
+                            ('keyK', 'K Key'),
+                            ('f8', 'F8'),
+                            ('arrowDown', 'Down Arrow'),
+                          ])
+                            FilterChip(
+                              label: Text(k.$2),
+                              selected:
+                                  settings.singleSwitchKeyIds.contains(k.$1),
+                              onSelected: (_) {
+                                controller.toggleSingleSwitchKey(k.$1);
+                                widget.onAnnounce(
+                                  'Updated single-switch key: ${k.$2}',
+                                );
+                              },
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(14),

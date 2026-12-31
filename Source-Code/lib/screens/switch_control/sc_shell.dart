@@ -30,6 +30,66 @@ class ScShell extends StatefulWidget {
 
 class _ScShellState extends State<ScShell> {
   int _selectedIndex = ScRoutes.dashboard;
+  bool _coolingDown = false;
+
+  static const _keyMap = <String, LogicalKeyboardKey>{
+    'space': LogicalKeyboardKey.space,
+    'enter': LogicalKeyboardKey.enter,
+    'keyJ': LogicalKeyboardKey.keyJ,
+    'keyK': LogicalKeyboardKey.keyK,
+    'f8': LogicalKeyboardKey.f8,
+    'arrowDown': LogicalKeyboardKey.arrowDown,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_handleGlobalKey);
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_handleGlobalKey);
+    super.dispose();
+  }
+
+  bool _isEditingText() {
+    final focus = FocusManager.instance.primaryFocus;
+    final ctx = focus?.context;
+    if (ctx == null) return false;
+    return ctx.widget is EditableText ||
+        ctx.findAncestorWidgetOfExactType<EditableText>() != null;
+  }
+
+  bool _handleGlobalKey(KeyEvent event) {
+    if (event is! KeyDownEvent) return false;
+    final settings = widget.controller.settings;
+    if (!settings.masterEnabled || !settings.keyboardNavEnabled) return false;
+    if (_isEditingText()) return false;
+
+    final matches = settings.singleSwitchKeyIds.any(
+      (id) => _keyMap[id] == event.logicalKey,
+    );
+    if (!matches) return false;
+
+    _triggerUniversalSelect(source: 'Keyboard Switch');
+    return true;
+  }
+
+  void _triggerUniversalSelect({String source = 'Single-Switch Button'}) {
+    if (!widget.controller.trySingleSwitchSelect()) {
+      setState(() => _coolingDown = true);
+      Future.delayed(const Duration(milliseconds: 350), () {
+        if (mounted) setState(() => _coolingDown = false);
+      });
+      return;
+    }
+    widget.controller.triggerQuickAction(
+      'Single-switch selection',
+      source: source,
+    );
+    _announce('Selection confirmed ($source)');
+  }
 
   static const _destinations = [
     (route: ScRoutes.dashboard, label: 'Dashboard', icon: LucideIcons.layoutDashboard),
@@ -196,8 +256,39 @@ class _ScShellState extends State<ScShell> {
             final extendedRail =
                 width >= SwitchControlConstants.desktopBreakpoint;
 
+            final fab = settings.masterEnabled
+                ? Semantics(
+                    button: true,
+                    label: 'Universal single-switch selection button',
+                    child: SizedBox(
+                      height: 56,
+                      child: FloatingActionButton.extended(
+                        heroTag: 'universal_single_switch_btn',
+                        onPressed: _triggerUniversalSelect,
+                        backgroundColor: _coolingDown ? c.warning : c.purple,
+                        foregroundColor: Colors.white,
+                        elevation: 4,
+                        icon: Icon(
+                          _coolingDown
+                              ? LucideIcons.shield
+                              : LucideIcons.pointer,
+                          size: 20,
+                        ),
+                        label: Text(
+                          _coolingDown ? 'Cooldown' : 'Select',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : null;
+
             if (useRail) {
               return Scaffold(
+                floatingActionButton: fab,
                 body: Row(
                   children: [
                     _buildNavySidebar(
@@ -212,6 +303,7 @@ class _ScShellState extends State<ScShell> {
             }
 
             return Scaffold(
+              floatingActionButton: fab,
               body: SafeArea(child: pageBody),
               bottomNavigationBar: _MobileBottomNav(
                 selectedIndex: _selectedIndex,
