@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2e0a6e2] - 2026-12-31 13:24:37 IST
+
+- **Progression**: `3c73380` --> `6c15736` --> `2e0a6e2`
+- **Old Commit Hash**: `3c73380` (changelog commit: `6c15736`)
+- **New Commit Hash**: `2e0a6e2`
+- **Timestamp (IST)**: `2026-12-31 13:24:37 IST`
+- **Commit Message**: `media controls`
+
+### Progression Summary
+Enhanced `sc_media_screen.dart` with 6 dedicated switch-selectable `_MediaControlTile` cards for **Play**, **Pause**, **Previous**, **Next**, **Volume Up**, and **Volume Down**.
+Added clear feedback through `Semantics` labels, active state highlighting, activity logging (`triggerQuickAction`), and live status announcements alongside the hero transport bar and volume slider.
+Updated `test/switch_control_test.dart` to verify all 6 media control labels render on the Media screen.
+Committed the staged keylogger log update (`2026-12-31__13-00-06.log`, 3 files, 207 insertions, 2 deletions).
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-06.log` (1,505 bytes on disk), tracks VS Code and browser activity through 13:23.
+It captures typing `continue`, running `git add .`, and invoking `/commit` with message `media controls`.
+The recorded editor and Git actions match the media controls updates committed in `2e0a6e2`.
+No unexpected manual source edits appear in the log outside the staging and commit commands.
+
+---
+
 ## [3c73380] - 2026-12-31 13:05:03 IST
 
 - **Progression**: `7658844` --> `b99afd5` --> `3c73380`
