@@ -3,15 +3,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/switch_control_constants.dart';
 import '../../providers/switch_control_controller.dart';
+import '../../routes/sc_routes.dart';
 import '../../theme/switch_control_theme.dart';
 import '../../widgets/sc_brand_mark.dart';
+import 'sc_communication_screen.dart';
 import 'sc_home_screen.dart';
+import 'sc_media_screen.dart';
 import 'sc_profiles_screen.dart';
 import 'sc_scan_screen.dart';
 import 'sc_settings_screen.dart';
+import 'sc_smart_home_screen.dart';
 import 'sc_switches_screen.dart';
 
-/// Responsive navigation shell for SwitchControl (bottom bar on mobile, navy rail on tablet/desktop).
+/// Responsive navigation shell for SwitchControl.
+/// Primary tabs: Dashboard, Scan, Communication, Media, Smart Home, Settings.
+/// Secondary workspaces (Switches, Profiles) stay accessible via sidebar & push routes.
 class ScShell extends StatefulWidget {
   const ScShell({super.key, required this.controller});
 
@@ -22,14 +28,15 @@ class ScShell extends StatefulWidget {
 }
 
 class _ScShellState extends State<ScShell> {
-  int _selectedIndex = 0;
+  int _selectedIndex = ScRoutes.dashboard;
 
   static const _destinations = [
-    (label: 'Home', icon: LucideIcons.house),
-    (label: 'Switches', icon: LucideIcons.slidersHorizontal),
-    (label: 'Scan', icon: LucideIcons.scan),
-    (label: 'Profiles', icon: LucideIcons.layers),
-    (label: 'Settings', icon: LucideIcons.settings),
+    (route: ScRoutes.dashboard, label: 'Dashboard', icon: LucideIcons.layoutDashboard),
+    (route: ScRoutes.scan, label: 'Scan', icon: LucideIcons.scan),
+    (route: ScRoutes.communication, label: 'Communication', icon: LucideIcons.messageSquare),
+    (route: ScRoutes.media, label: 'Media', icon: LucideIcons.music),
+    (route: ScRoutes.smartHome, label: 'Smart Home', icon: LucideIcons.house),
+    (route: ScRoutes.settings, label: 'Settings', icon: LucideIcons.settings),
   ];
 
   void _announce(String message) {
@@ -57,9 +64,65 @@ class _ScShellState extends State<ScShell> {
     );
   }
 
-  void _selectTab(int index) {
-    if (_selectedIndex == index) return;
-    setState(() => _selectedIndex = index);
+  void _navigateTo(int routeId) {
+    if (routeId == ScRoutes.switches) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(
+            appBar: AppBar(
+              title: const Text('Switch Mapping'),
+              leading: IconButton(
+                tooltip: 'Back',
+                icon: const Icon(LucideIcons.arrowLeft),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            body: SafeArea(
+              child: ListenableBuilder(
+                listenable: widget.controller,
+                builder: (_, _) => ScSwitchesScreen(
+                  controller: widget.controller,
+                  onAnnounce: _announce,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (routeId == ScRoutes.profiles) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(
+            appBar: AppBar(
+              title: const Text('Adaptive Profiles'),
+              leading: IconButton(
+                tooltip: 'Back',
+                icon: const Icon(LucideIcons.arrowLeft),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            body: SafeArea(
+              child: ListenableBuilder(
+                listenable: widget.controller,
+                builder: (_, _) => ScProfilesScreen(
+                  controller: widget.controller,
+                  onAnnounce: _announce,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (routeId >= 0 && routeId < _destinations.length) {
+      if (_selectedIndex == routeId) return;
+      setState(() => _selectedIndex = routeId);
+    }
   }
 
   @override
@@ -73,12 +136,13 @@ class _ScShellState extends State<ScShell> {
     final pages = [
       ScHomeScreen(
         controller: controller,
-        onNavigate: _selectTab,
+        onNavigate: _navigateTo,
         onAnnounce: _announce,
       ),
-      ScSwitchesScreen(controller: controller, onAnnounce: _announce),
       ScScanScreen(controller: controller, onAnnounce: _announce),
-      ScProfilesScreen(controller: controller, onAnnounce: _announce),
+      ScCommunicationScreen(controller: controller, onAnnounce: _announce),
+      ScMediaScreen(controller: controller, onAnnounce: _announce),
+      ScSmartHomeScreen(controller: controller, onAnnounce: _announce),
       ScSettingsScreen(controller: controller, onAnnounce: _announce),
     ];
 
@@ -115,7 +179,7 @@ class _ScShellState extends State<ScShell> {
           return Scaffold(
             body: Row(
               children: [
-                _buildNavyRail(
+                _buildNavySidebar(
                   context,
                   extended: extendedRail,
                   active: settings.masterEnabled,
@@ -128,37 +192,19 @@ class _ScShellState extends State<ScShell> {
 
         return Scaffold(
           body: SafeArea(child: pageBody),
-          bottomNavigationBar: Container(
-            decoration: BoxDecoration(
-              color: c.surfaceCard,
-              border: Border(top: BorderSide(color: c.border)),
-              boxShadow: [
-                BoxShadow(
-                  color: c.shadow.withValues(alpha: 0.05),
-                  blurRadius: 16,
-                  offset: const Offset(0, -4),
-                ),
-              ],
-            ),
-            child: NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: _selectTab,
-              destinations: [
-                for (final dest in _destinations)
-                  NavigationDestination(
-                    icon: Icon(dest.icon),
-                    selectedIcon: Icon(dest.icon),
-                    label: dest.label,
-                  ),
-              ],
-            ),
+          bottomNavigationBar: _MobileBottomNav(
+            selectedIndex: _selectedIndex,
+            destinations: _destinations,
+            onSelected: _navigateTo,
+            colors: c,
+            disableAnim: disableAnim,
           ),
         );
       },
     );
   }
 
-  Widget _buildNavyRail(
+  Widget _buildNavySidebar(
     BuildContext context, {
     required bool extended,
     required bool active,
@@ -166,7 +212,7 @@ class _ScShellState extends State<ScShell> {
     final c = context.scColors;
 
     return Container(
-      width: extended ? 248 : 88,
+      width: extended ? 256 : 88,
       color: c.railBackground,
       child: SafeArea(
         child: Column(
@@ -218,31 +264,86 @@ class _ScShellState extends State<ScShell> {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            if (extended)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 4, 22, 8),
+                child: Text(
+                  'WORKSPACE',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.45),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+              ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 children: [
-                  for (var i = 0; i < _destinations.length; i++)
+                  for (final dest in _destinations)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.only(bottom: 5),
                       child: _RailItem(
-                        icon: _destinations[i].icon,
-                        label: _destinations[i].label,
-                        selected: _selectedIndex == i,
+                        icon: dest.icon,
+                        label: dest.label,
+                        selected: _selectedIndex == dest.route,
                         extended: extended,
-                        onTap: () => _selectTab(i),
+                        onTap: () => _navigateTo(dest.route),
                       ),
                     ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
+                    child: Divider(
+                      color: Colors.white.withValues(alpha: 0.12),
+                      height: 1,
+                    ),
+                  ),
+                  if (extended)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+                      child: Text(
+                        'TOOLS',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.45),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
+                    child: _RailItem(
+                      icon: LucideIcons.slidersHorizontal,
+                      label: 'Switches',
+                      selected: false,
+                      extended: extended,
+                      onTap: () => _navigateTo(ScRoutes.switches),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
+                    child: _RailItem(
+                      icon: LucideIcons.layers,
+                      label: 'Profiles',
+                      selected: false,
+                      extended: extended,
+                      onTap: () => _navigateTo(ScRoutes.profiles),
+                    ),
+                  ),
                 ],
               ),
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(
-                extended ? 18 : 12,
-                12,
-                extended ? 18 : 12,
-                20,
+                extended ? 16 : 12,
+                10,
+                extended ? 16 : 12,
+                18,
               ),
               child: Container(
                 padding: EdgeInsets.symmetric(
@@ -297,6 +398,125 @@ class _ScShellState extends State<ScShell> {
   }
 }
 
+class _MobileBottomNav extends StatelessWidget {
+  const _MobileBottomNav({
+    required this.selectedIndex,
+    required this.destinations,
+    required this.onSelected,
+    required this.colors,
+    required this.disableAnim,
+  });
+
+  final int selectedIndex;
+  final List<({int route, String label, IconData icon})> destinations;
+  final ValueChanged<int> onSelected;
+  final SwitchControlColors colors;
+  final bool disableAnim;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surfaceCard,
+        border: Border(top: BorderSide(color: colors.border)),
+        boxShadow: [
+          BoxShadow(
+            color: colors.shadow.withValues(alpha: 0.06),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 68,
+          child: Row(
+            children: [
+              for (final dest in destinations)
+                Expanded(
+                  child: _BottomNavItem(
+                    icon: dest.icon,
+                    label: dest.label,
+                    selected: selectedIndex == dest.route,
+                    colors: colors,
+                    disableAnim: disableAnim,
+                    onTap: () => onSelected(dest.route),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BottomNavItem extends StatelessWidget {
+  const _BottomNavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.colors,
+    required this.disableAnim,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final SwitchControlColors colors;
+  final bool disableAnim;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? colors.purple : colors.textSecondary;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: disableAnim
+                    ? Duration.zero
+                    : SwitchControlTheme.fastMotion,
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                decoration: BoxDecoration(
+                  color: selected ? colors.purpleSoft : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Icon(icon, size: 19, color: fg),
+              ),
+              const SizedBox(height: 3),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: fg,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _RailItem extends StatelessWidget {
   const _RailItem({
     required this.icon,
@@ -315,7 +535,7 @@ class _RailItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = selected
-        ? const Color(0xFF7C3AED).withValues(alpha: 0.30)
+        ? const Color(0xFF7C3AED).withValues(alpha: 0.34)
         : Colors.transparent;
     final fg = selected ? Colors.white : const Color(0xFFCBD5E1);
 
@@ -332,13 +552,13 @@ class _RailItem extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(14),
             child: Container(
-              height: 50,
-              padding: EdgeInsets.symmetric(horizontal: extended ? 16 : 0),
+              height: 48,
+              padding: EdgeInsets.symmetric(horizontal: extended ? 14 : 0),
               decoration: selected
                   ? BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: const Color(0xFFA78BFA).withValues(alpha: 0.45),
+                        color: const Color(0xFFA78BFA).withValues(alpha: 0.55),
                       ),
                     )
                   : null,
@@ -347,15 +567,31 @@ class _RailItem extends StatelessWidget {
                     ? MainAxisAlignment.start
                     : MainAxisAlignment.center,
                 children: [
-                  Icon(icon, size: 20, color: fg),
+                  if (extended && selected) ...[
+                    Container(
+                      width: 4,
+                      height: 22,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFC4B5FD),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Icon(icon, size: 19, color: fg),
                   if (extended) ...[
-                    const SizedBox(width: 14),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        color: fg,
-                        fontSize: 14.5,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: fg,
+                          fontSize: 14,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],

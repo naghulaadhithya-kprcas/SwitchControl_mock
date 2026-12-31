@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/switch_control_constants.dart';
 import '../../models/accessibility_models.dart';
 import '../../providers/switch_control_controller.dart';
+import '../../routes/sc_routes.dart';
 import '../../theme/switch_control_theme.dart';
 import '../../widgets/sc_brand_mark.dart';
 import '../../widgets/sc_connected_devices_card.dart';
@@ -208,7 +209,7 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                 const SizedBox(height: 26),
                 ScScanningStatusCard(
                   settings: settings,
-                  onOpenScanner: () => widget.onNavigate(2),
+                  onOpenScanner: () => widget.onNavigate(ScRoutes.scan),
                   onToggleMaster: _handleMasterToggle,
                 ),
                 const SizedBox(height: 28),
@@ -216,7 +217,7 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                   title: 'Quick Actions',
                   subtitle: 'Large accessible targets with instant feedback',
                   actionLabel: 'Settings',
-                  onAction: () => widget.onNavigate(4),
+                  onAction: () => widget.onNavigate(ScRoutes.settings),
                 ),
                 const SizedBox(height: 14),
                 _ResponsiveWrapGrid(
@@ -234,11 +235,11 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                         onTap: () {
                           switch (item.id) {
                             case 'scan':
-                              widget.onNavigate(2);
+                              widget.onNavigate(ScRoutes.scan);
                             case 'switches':
-                              widget.onNavigate(1);
+                              widget.onNavigate(ScRoutes.switches);
                             case 'profiles':
-                              widget.onNavigate(3);
+                              widget.onNavigate(ScRoutes.profiles);
                             case 'pause':
                               _handleMasterToggle(!active);
                             case 'speak':
@@ -265,7 +266,7 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                         child: ScConnectedDevicesCard(
                           switches: controller.switches,
                           highContrast: settings.highContrast,
-                          onManageAll: () => widget.onNavigate(1),
+                          onManageAll: () => widget.onNavigate(ScRoutes.switches),
                           onTestSwitch: (sw) {
                             controller.triggerSwitch(sw.id);
                             widget.onAnnounce(
@@ -292,7 +293,7 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                   ScConnectedDevicesCard(
                     switches: controller.switches,
                     highContrast: settings.highContrast,
-                    onManageAll: () => widget.onNavigate(1),
+                    onManageAll: () => widget.onNavigate(ScRoutes.switches),
                     onTestSwitch: (sw) {
                       controller.triggerSwitch(sw.id);
                       widget.onAnnounce(
@@ -525,7 +526,7 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
             runSpacing: 10,
             children: [
               FilledButton.icon(
-                onPressed: () => widget.onNavigate(2),
+                onPressed: () => widget.onNavigate(ScRoutes.scan),
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.white,
                   foregroundColor: const Color(0xFF0F172A),
@@ -534,7 +535,7 @@ class _ScHomeScreenState extends State<ScHomeScreen> {
                 label: const Text('Test Live Scan'),
               ),
               OutlinedButton.icon(
-                onPressed: () => widget.onNavigate(1),
+                onPressed: () => widget.onNavigate(ScRoutes.switches),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
                   side: BorderSide(

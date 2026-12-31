@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../routes/sc_routes.dart';
 import '../theme/switch_control_theme.dart';
 import 'sc_card.dart';
 
@@ -32,28 +33,28 @@ class ScFeatureCardsGrid extends StatelessWidget {
         title: 'Smart Scanning',
         subtitle: 'Auto, manual, or dwell modes with live timing control',
         badge: 'Interactive',
-        tabIndex: 2,
+        tabIndex: ScRoutes.scan,
       ),
       (
-        icon: LucideIcons.slidersHorizontal,
-        title: 'Switch Mapping',
-        subtitle: 'Pair pedals, USB keys, screen taps & camera gestures',
-        badge: 'Inputs',
-        tabIndex: 1,
+        icon: LucideIcons.messageSquare,
+        title: 'Communication',
+        subtitle: 'Large quick-speak AAC phrase board & caregiver contacts',
+        badge: 'Speech',
+        tabIndex: ScRoutes.communication,
       ),
       (
-        icon: LucideIcons.layers,
-        title: 'Adaptive Profiles',
-        subtitle: 'Switch instantly between daily comfort presets',
-        badge: 'Presets',
-        tabIndex: 3,
+        icon: LucideIcons.music,
+        title: 'Media Controls',
+        subtitle: 'Oversized playback and volume steppers for easy control',
+        badge: 'Audio',
+        tabIndex: ScRoutes.media,
       ),
       (
-        icon: LucideIcons.accessibility,
-        title: 'Accessibility Studio',
-        subtitle: 'High contrast, text size, reduced motion & speech cues',
-        badge: 'Clarity',
-        tabIndex: 4,
+        icon: LucideIcons.house,
+        title: 'Smart Home',
+        subtitle: 'Manage lights, fan, thermostat, door lock & scenes',
+        badge: 'Home',
+        tabIndex: ScRoutes.smartHome,
       ),
     ];
 
