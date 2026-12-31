@@ -91,7 +91,13 @@ void main() {
 
     await tester.tap(find.text('Smart Home').last);
     await tester.pumpAndSettle();
-    expect(find.text('Quick Scenes'), findsOneWidget);
+    expect(find.text('Quick Scenes (Demo)'), findsOneWidget);
+    expect(find.text('SIMULATED'), findsWidgets);
+    expect(find.text('Lights — Living Room'), findsOneWidget);
+    expect(find.text('Fan — Ceiling'), findsOneWidget);
+    expect(find.text('Temperature — Thermostat'), findsOneWidget);
+    expect(find.text('Door — Front Entrance'), findsOneWidget);
+    expect(find.text('TV — Living Room'), findsOneWidget);
 
     await tester.tap(find.text('Settings').last);
     await tester.pumpAndSettle();

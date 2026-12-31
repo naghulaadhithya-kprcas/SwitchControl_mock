@@ -10,22 +10,27 @@ import '../../widgets/sc_status_pill.dart';
 class _SmartDevice {
   _SmartDevice({
     required this.id,
+    required this.category,
     required this.name,
     required this.room,
     required this.detail,
     required this.icon,
     required this.isOn,
+    this.isSimulated = true,
   });
 
   final String id;
+  final String category;
   final String name;
   final String room;
-  final String detail;
+  String detail;
   final IconData icon;
   bool isOn;
+  final bool isSimulated;
 }
 
-/// Accessible Smart Home control hub with room filters, scenes, and device toggles.
+/// Accessible Smart Home dashboard with selectable Lights, Fan, Temperature,
+/// Door, and TV controls. Clearly labels simulated demo controls vs real devices.
 class ScSmartHomeScreen extends StatefulWidget {
   const ScSmartHomeScreen({
     super.key,
@@ -42,65 +47,142 @@ class ScSmartHomeScreen extends StatefulWidget {
 
 class _ScSmartHomeScreenState extends State<ScSmartHomeScreen> {
   String _selectedRoom = 'All Rooms';
+  int _temperatureC = 22;
+  int _fanSpeed = 2;
+  int _lightBrightness = 75;
 
   late final List<_SmartDevice> _devices = [
     _SmartDevice(
       id: 'light_living',
-      name: 'Living Room Lamp',
+      category: 'Lights',
+      name: 'Lights — Living Room',
       room: 'Living Room',
       detail: 'Warm white • 75%',
       icon: LucideIcons.lamp,
       isOn: true,
-    ),
-    _SmartDevice(
-      id: 'tv_living',
-      name: 'Smart TV',
-      room: 'Living Room',
-      detail: 'Caption mode ready',
-      icon: LucideIcons.tv,
-      isOn: false,
+      isSimulated: true,
     ),
     _SmartDevice(
       id: 'fan_bed',
-      name: 'Ceiling Fan',
+      category: 'Fan',
+      name: 'Fan — Ceiling',
       room: 'Bedroom',
-      detail: 'Speed 2 • Quiet',
+      detail: 'Speed 2 • Quiet mode',
       icon: LucideIcons.wind,
       isOn: true,
-    ),
-    _SmartDevice(
-      id: 'light_bed',
-      name: 'Bedside Light',
-      room: 'Bedroom',
-      detail: 'Night glow • 35%',
-      icon: LucideIcons.lightbulb,
-      isOn: false,
+      isSimulated: true,
     ),
     _SmartDevice(
       id: 'climate_all',
-      name: 'Thermostat',
+      category: 'Temperature',
+      name: 'Temperature — Thermostat',
       room: 'Living Room',
       detail: 'Target 22°C • Auto',
       icon: LucideIcons.thermometer,
       isOn: true,
+      isSimulated: true,
     ),
     _SmartDevice(
       id: 'lock_entry',
-      name: 'Front Door Lock',
+      category: 'Door',
+      name: 'Door — Front Entrance',
       room: 'Entrance',
-      detail: 'Security latch engaged',
+      detail: 'Locked • Security latch',
       icon: LucideIcons.lock,
       isOn: true,
+      isSimulated: true,
+    ),
+    _SmartDevice(
+      id: 'tv_living',
+      category: 'TV',
+      name: 'TV — Living Room',
+      room: 'Living Room',
+      detail: 'Standby • Captions ready',
+      icon: LucideIcons.tv,
+      isOn: false,
+      isSimulated: true,
+    ),
+    _SmartDevice(
+      id: 'light_bed',
+      category: 'Lights',
+      name: 'Lights — Bedside',
+      room: 'Bedroom',
+      detail: 'Night glow • 35%',
+      icon: LucideIcons.lightbulb,
+      isOn: false,
+      isSimulated: true,
     ),
   ];
 
   void _toggleDevice(_SmartDevice device, bool next) {
-    setState(() => device.isOn = next);
+    setState(() {
+      device.isOn = next;
+      if (device.id == 'lock_entry') {
+        device.detail = next ? 'Locked • Security latch' : 'Unlocked (demo)';
+      } else if (device.id == 'tv_living') {
+        device.detail = next ? 'Active • HDMI 1 • Captions On' : 'Standby • Captions ready';
+      }
+    });
+    final label = device.id == 'lock_entry'
+        ? (next ? 'Locked' : 'Unlocked')
+        : (next ? 'ON' : 'OFF');
+    final prefix = device.isSimulated ? '[SIMULATED] ' : '';
     widget.controller.triggerQuickAction(
-      '${device.name} turned ${next ? 'ON' : 'OFF'}',
-      source: 'Smart Home',
+      '$prefix${device.name} set to $label',
+      source: device.isSimulated ? 'Smart Home (Demo)' : 'Smart Home',
     );
-    widget.onAnnounce('${device.name} is now ${next ? 'on' : 'off'}');
+    widget.onAnnounce('$prefix${device.name}: $label');
+  }
+
+  void _adjustTemperature(int delta) {
+    setState(() {
+      _temperatureC = (_temperatureC + delta).clamp(16, 30);
+      for (final d in _devices) {
+        if (d.id == 'climate_all') {
+          d.isOn = true;
+          d.detail = 'Target $_temperatureC°C • Auto';
+        }
+      }
+    });
+    widget.controller.triggerQuickAction(
+      '[SIMULATED] Temperature set to $_temperatureC°C',
+      source: 'Smart Home (Demo)',
+    );
+    widget.onAnnounce('Simulated thermostat set to $_temperatureC°C');
+  }
+
+  void _cycleFanSpeed() {
+    setState(() {
+      _fanSpeed = (_fanSpeed % 3) + 1;
+      for (final d in _devices) {
+        if (d.id == 'fan_bed') {
+          d.isOn = true;
+          d.detail = 'Speed $_fanSpeed • Quiet mode';
+        }
+      }
+    });
+    widget.controller.triggerQuickAction(
+      '[SIMULATED] Fan speed set to $_fanSpeed',
+      source: 'Smart Home (Demo)',
+    );
+    widget.onAnnounce('Simulated fan speed $_fanSpeed');
+  }
+
+  void _cycleBrightness() {
+    setState(() {
+      _lightBrightness = _lightBrightness >= 100 ? 25 : _lightBrightness + 25;
+      for (final d in _devices) {
+        if (d.id == 'light_living') {
+          d.isOn = true;
+          d.detail = 'Warm white • $_lightBrightness%';
+        }
+      }
+    });
+    widget.controller.triggerQuickAction(
+      '[SIMULATED] Lights set to $_lightBrightness%',
+      source: 'Smart Home (Demo)',
+    );
+    widget.onAnnounce('Simulated light brightness $_lightBrightness%');
   }
 
   void _applyScene(String name, bool Function(_SmartDevice) rule) {
@@ -110,10 +192,10 @@ class _ScSmartHomeScreenState extends State<ScSmartHomeScreen> {
       }
     });
     widget.controller.triggerQuickAction(
-      'Applied "$name" scene',
-      source: 'Smart Home',
+      '[SIMULATED] Applied "$name" scene',
+      source: 'Smart Home (Demo)',
     );
-    widget.onAnnounce('Activated $name scene');
+    widget.onAnnounce('Simulated scene activated: $name');
   }
 
   @override
@@ -126,6 +208,8 @@ class _ScSmartHomeScreenState extends State<ScSmartHomeScreen> {
         ? _devices
         : _devices.where((d) => d.room == _selectedRoom).toList();
     final activeCount = _devices.where((d) => d.isOn).length;
+    final realCount = _devices.where((d) => !d.isSimulated).length;
+    final simCount = _devices.where((d) => d.isSimulated).length;
 
     return Align(
       alignment: Alignment.topCenter,
@@ -157,7 +241,7 @@ class _ScSmartHomeScreenState extends State<ScSmartHomeScreen> {
                             Text('Smart Home', style: textTheme.headlineMedium),
                             const SizedBox(height: 4),
                             Text(
-                              '$activeCount of ${_devices.length} devices currently active',
+                              '$activeCount active • $realCount real connected • $simCount simulated',
                               style: textTheme.bodyMedium,
                             ),
                           ],
@@ -172,10 +256,45 @@ class _ScSmartHomeScreenState extends State<ScSmartHomeScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 16),
+                ScCard(
+                  highContrast: settings.highContrast,
+                  backgroundColor: c.warningSoft,
+                  borderColor: c.warning,
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(LucideIcons.info, color: c.warning, size: 22),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'SIMULATED DEMO CONTROLS (NO REAL HARDWARE LINKED)',
+                              style: textTheme.labelLarge?.copyWith(
+                                color: c.warning,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Devices tagged SIMULATED update local demo state only. Real connected hardware devices will display a live CONNECTED badge when paired.',
+                              style: textTheme.bodySmall?.copyWith(
+                                color: c.textPrimary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 20),
                 const ScSectionHeader(
-                  title: 'Quick Scenes',
-                  subtitle: 'One-tap room routines for daily comfort',
+                  title: 'Quick Scenes (Demo)',
+                  subtitle: 'One-tap simulated room routines for daily comfort',
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -245,7 +364,7 @@ class _ScSmartHomeScreenState extends State<ScSmartHomeScreen> {
                           reduceMotion: settings.reduceMotion,
                           onTap: () => _toggleDevice(device, !device.isOn),
                           semanticLabel:
-                              '${device.name} in ${device.room}, currently ${device.isOn ? 'on' : 'off'}',
+                              '${device.name} (${device.isSimulated ? 'Simulated demo' : 'Real connected'}) in ${device.room}, currently ${device.isOn ? 'on' : 'off'}',
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -279,7 +398,7 @@ class _ScSmartHomeScreenState extends State<ScSmartHomeScreen> {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 12),
                               Text(
                                 device.name,
                                 maxLines: 1,
@@ -296,15 +415,93 @@ class _ScSmartHomeScreenState extends State<ScSmartHomeScreen> {
                                 style: textTheme.bodySmall,
                               ),
                               const SizedBox(height: 10),
-                              ScStatusPill(
-                                label: device.isOn ? 'On' : 'Off',
-                                showDot: true,
-                                foreground:
-                                    device.isOn ? c.success : c.textSecondary,
-                                background: device.isOn
-                                    ? c.successSoft
-                                    : c.surfaceSubtle,
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  ScStatusPill(
+                                    label: device.id == 'lock_entry'
+                                        ? (device.isOn ? 'Locked' : 'Unlocked')
+                                        : (device.isOn ? 'On' : 'Off'),
+                                    showDot: true,
+                                    foreground: device.isOn
+                                        ? c.success
+                                        : c.textSecondary,
+                                    background: device.isOn
+                                        ? c.successSoft
+                                        : c.surfaceSubtle,
+                                  ),
+                                  ScStatusPill(
+                                    label: device.isSimulated
+                                        ? 'SIMULATED'
+                                        : 'CONNECTED',
+                                    foreground: device.isSimulated
+                                        ? c.warning
+                                        : c.purple,
+                                    background: device.isSimulated
+                                        ? c.warningSoft
+                                        : c.purpleSoft,
+                                  ),
+                                ],
                               ),
+                              if (device.id == 'climate_all') ...[
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: OutlinedButton(
+                                        onPressed: () =>
+                                            _adjustTemperature(-1),
+                                        style: OutlinedButton.styleFrom(
+                                          minimumSize: const Size(44, 40),
+                                          padding: EdgeInsets.zero,
+                                        ),
+                                        child: const Text('−1°C'),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: OutlinedButton(
+                                        onPressed: () =>
+                                            _adjustTemperature(1),
+                                        style: OutlinedButton.styleFrom(
+                                          minimumSize: const Size(44, 40),
+                                          padding: EdgeInsets.zero,
+                                        ),
+                                        child: const Text('+1°C'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                              if (device.id == 'fan_bed') ...[
+                                const SizedBox(height: 10),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: OutlinedButton(
+                                    onPressed: _cycleFanSpeed,
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size(44, 40),
+                                    ),
+                                    child: Text('Speed: $_fanSpeed / 3'),
+                                  ),
+                                ),
+                              ],
+                              if (device.id == 'light_living') ...[
+                                const SizedBox(height: 10),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: OutlinedButton(
+                                    onPressed: _cycleBrightness,
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size(44, 40),
+                                    ),
+                                    child: Text(
+                                      'Brightness: $_lightBrightness%',
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
