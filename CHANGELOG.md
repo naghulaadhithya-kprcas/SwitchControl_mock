@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ccb79be] - 2026-12-31 12:36:05 IST
+
+- **Progression**: `a5c2034` --> `6f01498` --> `ccb79be`
+- **Old Commit Hash**: `a5c2034` (changelog commit: `6f01498`)
+- **New Commit Hash**: `ccb79be`
+- **Timestamp (IST)**: `2026-12-31 12:36:05 IST`
+- **Commit Message**: `navigation system`
+
+### Progression Summary
+Added `sc_routes.dart` and upgraded `sc_shell.dart` into a responsive 6-destination navigation system (`Dashboard`, `Scan`, `Communication`, `Media`, `Smart Home`, `Settings`) with active purple highlights and preserved `Switches`/`Profiles` routes.
+Implemented three interactive accessibility screens: `sc_communication_screen.dart` (AAC phrase board + contacts), `sc_media_screen.dart` (transport controls + volume steppers), and `sc_smart_home_screen.dart` (scenes + room filters + device toggles).
+Updated `sc_home_screen.dart` and `sc_feature_cards_grid.dart` to use `ScRoutes.*` constants, keeping every navigation link and preserved workspace working.
+Expanded `test/switch_control_test.dart` to verify all 6 mobile destinations and the extended desktop sidebar alongside the staged keylogger log update (9 files, 1,482 insertions, 99 deletions).
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__12-13-19.log` (1,025 bytes on disk), continues recording VS Code and Chrome sessions up to 12:34.
+It captures the previous `dashboard creation` commit command, followed by running `git add .` and invoking `/commit` with message `navigation system`.
+The recorded workflow matches the navigation files committed in `ccb79be`; the trailing lines written after staging remain unstaged in the working tree.
+No unexpected manual source edits appear in the log outside the staging and commit commands.
+
+---
+
 ## [a5c2034] - 2026-12-31 12:31:16 IST
 
 - **Progression**: `7f6e024` --> `46328e9` --> `a5c2034`
