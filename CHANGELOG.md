@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8aa1279] - 2026-12-31 12:38:49 IST
+
+- **Progression**: `ccb79be` --> `01c1d71` --> `8aa1279`
+- **Old Commit Hash**: `ccb79be` (changelog commit: `01c1d71`)
+- **New Commit Hash**: `8aa1279`
+- **Timestamp (IST)**: `2026-12-31 12:38:49 IST`
+- **Commit Message**: `accessibility settings`
+
+### Progression Summary
+Upgraded `sc_settings_screen.dart` with complete accessibility controls for scan speed (stepper + presets), high contrast, large text toggle + scale chips, sound feedback (with test click), visual feedback (with pulse preview), reduced motion, and keyboard navigation (with shortcut legend).
+Extended `SwitchControlSettings` with backwards-compatible `visualFeedbackEnabled`, `keyboardNavEnabled`, and `largeTextEnabled`, and wired `SystemSound.play` plus `lastSavedAt` local-save tracking inside `switch_control_controller.dart`.
+Wired global `Alt+1–6` `CallbackShortcuts` and `FocusTraversalGroup` in `sc_shell.dart`, and gated `Space`/`Enter`/`Right Arrow` shortcuts in `sc_scan_screen.dart` on `keyboardNavEnabled`.
+Added `SharedPreferences` persistence round-trip tests and settings assertions in `test/switch_control_test.dart` alongside the staged keylogger log update (7 files, 489 insertions, 101 deletions).
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__12-13-19.log` (1,053 bytes on disk; 1,025 bytes staged), tracks activity in VS Code through 12:37.
+It records the earlier `navigation system` commit command, followed by `git add .` and invoking `/commit` with message `accessibility settings`.
+The recorded workflow matches the accessibility settings files committed in `8aa1279`; trailing characters after staging remain unstaged in the working tree.
+No unexpected manual source edits appear in the log outside the staging and commit commands.
+
+---
+
 ## [ccb79be] - 2026-12-31 12:36:05 IST
 
 - **Progression**: `a5c2034` --> `6f01498` --> `ccb79be`
