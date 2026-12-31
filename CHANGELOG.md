@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [122c4ea] - 2026-12-31 13:28:24 IST
+
+- **Progression**: `2e0a6e2` --> `95e662c` --> `122c4ea`
+- **Old Commit Hash**: `2e0a6e2` (changelog commit: `95e662c`)
+- **New Commit Hash**: `122c4ea`
+- **Timestamp (IST)**: `2026-12-31 13:28:24 IST`
+- **Commit Message**: `Smart home dashboard`
+
+### Progression Summary
+Upgraded `sc_smart_home_screen.dart` with selectable **Lights** (brightness cycler), **Fan** (speed 1–3), **Temperature** (`−1°C`/`+1°C` steppers), **Door** (Locked/Unlocked), and **TV** controls.
+Added a prominent `SIMULATED DEMO CONTROLS (NO REAL HARDWARE LINKED)` banner, `SIMULATED` vs `CONNECTED` status pills, and `[SIMULATED]` action logging so demo controls are clearly distinguished from real hardware.
+Updated `test/switch_control_test.dart` to verify `Quick Scenes (Demo)`, `SIMULATED` badges, and all 5 smart home device categories render.
+Committed the staged keylogger log update (`2026-12-31__13-00-06.log`, 3 files, 250 insertions, 45 deletions).
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__13-00-06.log` (1,576 bytes on disk), tracks VS Code activity through 13:27.
+It captures running `git add .` and invoking `/commit` with message `Smart home dashboard` after the media controls commit.
+The recorded editor and Git actions match the smart home dashboard updates committed in `122c4ea`.
+No unexpected manual source edits appear in the log outside the staging and commit commands.
+
+---
+
 ## [2e0a6e2] - 2026-12-31 13:24:37 IST
 
 - **Progression**: `3c73380` --> `6c15736` --> `2e0a6e2`
