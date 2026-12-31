@@ -29,6 +29,8 @@ class ScScanScreen extends StatefulWidget {
   State<ScScanScreen> createState() => _ScScanScreenState();
 }
 
+enum _ScanState { stopped, scanning, paused }
+
 class _ScScanScreenState extends State<ScScanScreen> {
   static const _tiles = [
     (label: 'Read Aloud', hint: 'Voice summary', icon: LucideIcons.volume2),
@@ -44,11 +46,14 @@ class _ScScanScreenState extends State<ScScanScreen> {
   final FocusNode _keyboardFocus = FocusNode();
   Timer? _scanTimer;
   Timer? _progressTimer;
-  bool _isScanning = false;
+  _ScanState _scanState = _ScanState.stopped;
   int _focusedIndex = 0;
   int? _lastActivatedIndex;
   double _progress = 0;
   DateTime _stepStarted = DateTime.now();
+
+  bool get _isScanning => _scanState == _ScanState.scanning;
+  bool get _isPaused => _scanState == _ScanState.paused;
 
   @override
   void dispose() {
@@ -64,12 +69,13 @@ class _ScScanScreenState extends State<ScScanScreen> {
     _progressTimer = null;
   }
 
-  void _startScanning() {
+  void _startScanning({bool resetIndex = false}) {
     _stopTimers();
     final intervalMs =
         (widget.controller.settings.scanIntervalSec * 1000).round().clamp(400, 5000);
     setState(() {
-      _isScanning = true;
+      if (resetIndex) _focusedIndex = 0;
+      _scanState = _ScanState.scanning;
       _stepStarted = DateTime.now();
       _progress = 0;
     });
@@ -93,18 +99,28 @@ class _ScScanScreenState extends State<ScScanScreen> {
     });
   }
 
-  void _toggleScanning() {
-    if (_isScanning) {
-      _stopTimers();
-      setState(() {
-        _isScanning = false;
-        _progress = 0;
-      });
-      widget.onAnnounce('Live scan paused');
-    } else {
-      _startScanning();
-      widget.onAnnounce('Live scan started');
-    }
+  void _pauseScanning() {
+    if (!_isScanning) return;
+    _stopTimers();
+    setState(() {
+      _scanState = _ScanState.paused;
+    });
+    widget.onAnnounce('Automatic scan paused at ${_tiles[_focusedIndex].label}');
+  }
+
+  void _resumeScanning() {
+    _startScanning(resetIndex: false);
+    widget.onAnnounce('Automatic scan resumed');
+  }
+
+  void _stopScanning() {
+    _stopTimers();
+    setState(() {
+      _scanState = _ScanState.stopped;
+      _focusedIndex = 0;
+      _progress = 0;
+    });
+    widget.onAnnounce('Automatic scan stopped');
   }
 
   void _stepManual() {
@@ -213,18 +229,29 @@ class _ScScanScreenState extends State<ScScanScreen> {
                         Row(
                           children: [
                             ScStatusPill(
-                              label: _isScanning
-                                  ? 'SCANNING • ${_tiles[_focusedIndex].label}'
-                                  : 'READY • ${settings.scanMode.label}',
+                              label: switch (_scanState) {
+                                _ScanState.scanning =>
+                                  'SCANNING • ${_tiles[_focusedIndex].label}',
+                                _ScanState.paused =>
+                                  'PAUSED • ${_tiles[_focusedIndex].label}',
+                                _ScanState.stopped =>
+                                  'STOPPED • ${settings.scanMode.label}',
+                              },
                               showDot: true,
-                              foreground: _isScanning ? c.purple : c.textPrimary,
-                              background: _isScanning
-                                  ? c.purpleSoft
-                                  : c.surfaceSubtle,
+                              foreground: switch (_scanState) {
+                                _ScanState.scanning => c.purple,
+                                _ScanState.paused => c.warning,
+                                _ScanState.stopped => c.textPrimary,
+                              },
+                              background: switch (_scanState) {
+                                _ScanState.scanning => c.purpleSoft,
+                                _ScanState.paused => c.warningSoft,
+                                _ScanState.stopped => c.surfaceSubtle,
+                              },
                             ),
                             const Spacer(),
                             Text(
-                              '${settings.scanIntervalSec.toStringAsFixed(1)}s',
+                              'Item ${_focusedIndex + 1} of ${_tiles.length} • ${settings.scanIntervalSec.toStringAsFixed(1)}s',
                               style: textTheme.labelLarge?.copyWith(
                                 color: c.purple,
                                 fontFeatures: const [
@@ -279,22 +306,37 @@ class _ScScanScreenState extends State<ScScanScreen> {
                           spacing: 10,
                           runSpacing: 10,
                           children: [
-                            FilledButton.icon(
-                              onPressed: _toggleScanning,
-                              icon: Icon(
-                                _isScanning
-                                    ? LucideIcons.pause
-                                    : LucideIcons.play,
-                                size: 18,
+                            if (_scanState == _ScanState.stopped)
+                              FilledButton.icon(
+                                onPressed: () {
+                                  _startScanning(resetIndex: true);
+                                  widget.onAnnounce('Automatic scan started');
+                                },
+                                icon: const Icon(LucideIcons.play, size: 18),
+                                label: const Text('Start Auto-Scan'),
+                              )
+                            else if (_isScanning)
+                              FilledButton.icon(
+                                onPressed: _pauseScanning,
+                                icon: const Icon(LucideIcons.pause, size: 18),
+                                label: const Text('Pause'),
+                              )
+                            else if (_isPaused)
+                              FilledButton.icon(
+                                onPressed: _resumeScanning,
+                                icon: const Icon(LucideIcons.play, size: 18),
+                                label: const Text('Resume'),
                               ),
-                              label: Text(
-                                _isScanning ? 'Pause Scan' : 'Start Auto-Scan',
+                            if (_scanState != _ScanState.stopped)
+                              OutlinedButton.icon(
+                                onPressed: _stopScanning,
+                                icon: const Icon(LucideIcons.x, size: 18),
+                                label: const Text('Stop'),
                               ),
-                            ),
                             FilledButton.tonalIcon(
                               onPressed: () => _triggerFocused(),
                               icon: const Icon(LucideIcons.pointer, size: 18),
-                              label: const Text('Press Switch'),
+                              label: const Text('Select'),
                             ),
                             OutlinedButton.icon(
                               onPressed: _stepManual,

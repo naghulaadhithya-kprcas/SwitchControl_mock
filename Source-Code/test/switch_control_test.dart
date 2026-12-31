@@ -39,6 +39,20 @@ void main() {
     await tester.tap(find.text('Scan').last);
     await tester.pumpAndSettle();
     expect(find.text('Start Auto-Scan'), findsOneWidget);
+    expect(find.text('Select'), findsOneWidget);
+
+    await tester.tap(find.text('Start Auto-Scan'));
+    await tester.pump();
+    expect(find.text('Pause'), findsOneWidget);
+    expect(find.text('Stop'), findsOneWidget);
+
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    expect(find.text('Resume'), findsOneWidget);
+
+    await tester.tap(find.text('Stop'));
+    await tester.pump();
+    expect(find.text('Start Auto-Scan'), findsOneWidget);
 
     await tester.tap(find.text('Communication').last);
     await tester.pumpAndSettle();
