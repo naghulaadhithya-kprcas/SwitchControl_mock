@@ -1,0 +1,349 @@
+import 'package:material_ui/material_ui.dart';
+
+enum SwitchSourceType { external, screen, camera }
+
+extension SwitchSourceTypeLabel on SwitchSourceType {
+  String get label => switch (this) {
+        SwitchSourceType.external => 'External',
+        SwitchSourceType.screen => 'Screen',
+        SwitchSourceType.camera => 'Camera',
+      };
+}
+
+enum ScanMode { auto, manual, dwell }
+
+extension ScanModeLabel on ScanMode {
+  String get label => switch (this) {
+        ScanMode.auto => 'Auto-Scan',
+        ScanMode.manual => 'Manual Step',
+        ScanMode.dwell => 'Dwell Control',
+      };
+
+  String get description => switch (this) {
+        ScanMode.auto => 'Moves highlight automatically on a steady timer',
+        ScanMode.manual => 'Advance with one switch, select with another',
+        ScanMode.dwell => 'Hold focus on an item to activate hands-free',
+      };
+}
+
+enum SwitchActionType {
+  selectItem,
+  moveNext,
+  movePrevious,
+  home,
+  back,
+  speakScreen,
+  scrollDown,
+  togglePause,
+}
+
+extension SwitchActionTypeLabel on SwitchActionType {
+  String get label => switch (this) {
+        SwitchActionType.selectItem => 'Select Item',
+        SwitchActionType.moveNext => 'Move to Next',
+        SwitchActionType.movePrevious => 'Move to Previous',
+        SwitchActionType.home => 'Go Home',
+        SwitchActionType.back => 'Navigate Back',
+        SwitchActionType.speakScreen => 'Speak Screen',
+        SwitchActionType.scrollDown => 'Scroll Down',
+        SwitchActionType.togglePause => 'Pause / Resume Scan',
+      };
+}
+
+@immutable
+class AccessibilitySwitch {
+  const AccessibilitySwitch({
+    required this.id,
+    required this.name,
+    required this.triggerHint,
+    required this.source,
+    required this.action,
+    this.enabled = true,
+    this.triggerCount = 0,
+    this.lastTriggered,
+  });
+
+  final String id;
+  final String name;
+  final String triggerHint;
+  final SwitchSourceType source;
+  final SwitchActionType action;
+  final bool enabled;
+  final int triggerCount;
+  final DateTime? lastTriggered;
+
+  AccessibilitySwitch copyWith({
+    String? id,
+    String? name,
+    String? triggerHint,
+    SwitchSourceType? source,
+    SwitchActionType? action,
+    bool? enabled,
+    int? triggerCount,
+    DateTime? lastTriggered,
+  }) {
+    return AccessibilitySwitch(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      triggerHint: triggerHint ?? this.triggerHint,
+      source: source ?? this.source,
+      action: action ?? this.action,
+      enabled: enabled ?? this.enabled,
+      triggerCount: triggerCount ?? this.triggerCount,
+      lastTriggered: lastTriggered ?? this.lastTriggered,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'triggerHint': triggerHint,
+        'source': source.name,
+        'action': action.name,
+        'enabled': enabled,
+        'triggerCount': triggerCount,
+        'lastTriggered': lastTriggered?.toIso8601String(),
+      };
+
+  factory AccessibilitySwitch.fromJson(Map<String, dynamic> json) {
+    return AccessibilitySwitch(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      triggerHint: json['triggerHint'] as String? ?? 'Custom trigger',
+      source: SwitchSourceType.values.firstWhere(
+        (e) => e.name == json['source'],
+        orElse: () => SwitchSourceType.external,
+      ),
+      action: SwitchActionType.values.firstWhere(
+        (e) => e.name == json['action'],
+        orElse: () => SwitchActionType.selectItem,
+      ),
+      enabled: json['enabled'] as bool? ?? true,
+      triggerCount: json['triggerCount'] as int? ?? 0,
+      lastTriggered: json['lastTriggered'] != null
+          ? DateTime.tryParse(json['lastTriggered'] as String)
+          : null,
+    );
+  }
+}
+
+@immutable
+class ControlProfile {
+  const ControlProfile({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.iconKey,
+    required this.scanMode,
+    required this.scanIntervalSec,
+    required this.dwellSec,
+    required this.repeatDelaySec,
+    required this.speechEnabled,
+    required this.hapticsEnabled,
+    required this.soundEnabled,
+    this.isCustom = false,
+  });
+
+  final String id;
+  final String name;
+  final String description;
+  final String iconKey;
+  final ScanMode scanMode;
+  final double scanIntervalSec;
+  final double dwellSec;
+  final double repeatDelaySec;
+  final bool speechEnabled;
+  final bool hapticsEnabled;
+  final bool soundEnabled;
+  final bool isCustom;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'description': description,
+        'iconKey': iconKey,
+        'scanMode': scanMode.name,
+        'scanIntervalSec': scanIntervalSec,
+        'dwellSec': dwellSec,
+        'repeatDelaySec': repeatDelaySec,
+        'speechEnabled': speechEnabled,
+        'hapticsEnabled': hapticsEnabled,
+        'soundEnabled': soundEnabled,
+        'isCustom': isCustom,
+      };
+
+  factory ControlProfile.fromJson(Map<String, dynamic> json) {
+    return ControlProfile(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      description: json['description'] as String? ?? '',
+      iconKey: json['iconKey'] as String? ?? 'sparkles',
+      scanMode: ScanMode.values.firstWhere(
+        (e) => e.name == json['scanMode'],
+        orElse: () => ScanMode.auto,
+      ),
+      scanIntervalSec: (json['scanIntervalSec'] as num?)?.toDouble() ?? 1.4,
+      dwellSec: (json['dwellSec'] as num?)?.toDouble() ?? 1.0,
+      repeatDelaySec: (json['repeatDelaySec'] as num?)?.toDouble() ?? 0.6,
+      speechEnabled: json['speechEnabled'] as bool? ?? true,
+      hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,
+      soundEnabled: json['soundEnabled'] as bool? ?? false,
+      isCustom: json['isCustom'] as bool? ?? false,
+    );
+  }
+}
+
+@immutable
+class ActionLogEntry {
+  const ActionLogEntry({
+    required this.id,
+    required this.title,
+    required this.sourceLabel,
+    required this.timestamp,
+  });
+
+  final String id;
+  final String title;
+  final String sourceLabel;
+  final DateTime timestamp;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'sourceLabel': sourceLabel,
+        'timestamp': timestamp.toIso8601String(),
+      };
+
+  factory ActionLogEntry.fromJson(Map<String, dynamic> json) {
+    return ActionLogEntry(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      sourceLabel: json['sourceLabel'] as String? ?? 'Switch',
+      timestamp: DateTime.tryParse(json['timestamp'] as String? ?? '') ??
+          DateTime.now(),
+    );
+  }
+}
+
+@immutable
+class SwitchControlSettings {
+  const SwitchControlSettings({
+    this.masterEnabled = true,
+    this.themeMode = ThemeMode.light,
+    this.highContrast = false,
+    this.reduceMotion = false,
+    this.textScale = 1.0,
+    this.speechEnabled = true,
+    this.hapticsEnabled = true,
+    this.soundEnabled = false,
+    this.largeFocusBorder = true,
+    this.confirmBeforeDisable = true,
+    this.scanMode = ScanMode.auto,
+    this.scanIntervalSec = 1.4,
+    this.dwellSec = 1.0,
+    this.repeatDelaySec = 0.6,
+    this.loopCount = 3,
+    this.activeProfileId = 'everyday',
+  });
+
+  final bool masterEnabled;
+  final ThemeMode themeMode;
+  final bool highContrast;
+  final bool reduceMotion;
+  final double textScale;
+  final bool speechEnabled;
+  final bool hapticsEnabled;
+  final bool soundEnabled;
+  final bool largeFocusBorder;
+  final bool confirmBeforeDisable;
+  final ScanMode scanMode;
+  final double scanIntervalSec;
+  final double dwellSec;
+  final double repeatDelaySec;
+  final int loopCount;
+  final String activeProfileId;
+
+  SwitchControlSettings copyWith({
+    bool? masterEnabled,
+    ThemeMode? themeMode,
+    bool? highContrast,
+    bool? reduceMotion,
+    double? textScale,
+    bool? speechEnabled,
+    bool? hapticsEnabled,
+    bool? soundEnabled,
+    bool? largeFocusBorder,
+    bool? confirmBeforeDisable,
+    ScanMode? scanMode,
+    double? scanIntervalSec,
+    double? dwellSec,
+    double? repeatDelaySec,
+    int? loopCount,
+    String? activeProfileId,
+  }) {
+    return SwitchControlSettings(
+      masterEnabled: masterEnabled ?? this.masterEnabled,
+      themeMode: themeMode ?? this.themeMode,
+      highContrast: highContrast ?? this.highContrast,
+      reduceMotion: reduceMotion ?? this.reduceMotion,
+      textScale: textScale ?? this.textScale,
+      speechEnabled: speechEnabled ?? this.speechEnabled,
+      hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
+      soundEnabled: soundEnabled ?? this.soundEnabled,
+      largeFocusBorder: largeFocusBorder ?? this.largeFocusBorder,
+      confirmBeforeDisable: confirmBeforeDisable ?? this.confirmBeforeDisable,
+      scanMode: scanMode ?? this.scanMode,
+      scanIntervalSec: scanIntervalSec ?? this.scanIntervalSec,
+      dwellSec: dwellSec ?? this.dwellSec,
+      repeatDelaySec: repeatDelaySec ?? this.repeatDelaySec,
+      loopCount: loopCount ?? this.loopCount,
+      activeProfileId: activeProfileId ?? this.activeProfileId,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'masterEnabled': masterEnabled,
+        'themeMode': themeMode.name,
+        'highContrast': highContrast,
+        'reduceMotion': reduceMotion,
+        'textScale': textScale,
+        'speechEnabled': speechEnabled,
+        'hapticsEnabled': hapticsEnabled,
+        'soundEnabled': soundEnabled,
+        'largeFocusBorder': largeFocusBorder,
+        'confirmBeforeDisable': confirmBeforeDisable,
+        'scanMode': scanMode.name,
+        'scanIntervalSec': scanIntervalSec,
+        'dwellSec': dwellSec,
+        'repeatDelaySec': repeatDelaySec,
+        'loopCount': loopCount,
+        'activeProfileId': activeProfileId,
+      };
+
+  factory SwitchControlSettings.fromJson(Map<String, dynamic> json) {
+    return SwitchControlSettings(
+      masterEnabled: json['masterEnabled'] as bool? ?? true,
+      themeMode: ThemeMode.values.firstWhere(
+        (e) => e.name == json['themeMode'],
+        orElse: () => ThemeMode.light,
+      ),
+      highContrast: json['highContrast'] as bool? ?? false,
+      reduceMotion: json['reduceMotion'] as bool? ?? false,
+      textScale: (json['textScale'] as num?)?.toDouble() ?? 1.0,
+      speechEnabled: json['speechEnabled'] as bool? ?? true,
+      hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,
+      soundEnabled: json['soundEnabled'] as bool? ?? false,
+      largeFocusBorder: json['largeFocusBorder'] as bool? ?? true,
+      confirmBeforeDisable: json['confirmBeforeDisable'] as bool? ?? true,
+      scanMode: ScanMode.values.firstWhere(
+        (e) => e.name == json['scanMode'],
+        orElse: () => ScanMode.auto,
+      ),
+      scanIntervalSec: (json['scanIntervalSec'] as num?)?.toDouble() ?? 1.4,
+      dwellSec: (json['dwellSec'] as num?)?.toDouble() ?? 1.0,
+      repeatDelaySec: (json['repeatDelaySec'] as num?)?.toDouble() ?? 0.6,
+      loopCount: json['loopCount'] as int? ?? 3,
+      activeProfileId: json['activeProfileId'] as String? ?? 'everyday',
+    );
+  }
+}
