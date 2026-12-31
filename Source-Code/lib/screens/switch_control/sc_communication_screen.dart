@@ -56,22 +56,40 @@ class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
       _selectedPhrases.add(phrase);
       _lastSpoken = phrase;
     });
+    widget.controller.speakText(phrase);
     widget.controller.triggerQuickAction(
       'Selected phrase: "$phrase"',
       source: 'Communication',
     );
-    widget.onAnnounce('Added "$phrase" to message');
+    widget.onAnnounce('Speaking "$phrase"');
   }
 
   void _speak(String message) {
     final trimmed = message.trim();
     if (trimmed.isEmpty) return;
     setState(() => _lastSpoken = trimmed);
+    widget.controller.speakText(trimmed);
     widget.controller.triggerQuickAction(
       'Spoke: "$trimmed"',
       source: 'Communication',
     );
     widget.onAnnounce('Speaking: "$trimmed"');
+  }
+
+  void _repeatLast() {
+    final text = _selectedPhrases.isNotEmpty
+        ? _selectedPhrases.join(', ')
+        : (_lastSpoken ?? '');
+    if (text.isEmpty) {
+      widget.onAnnounce('Select a phrase first to repeat');
+      return;
+    }
+    _speak(text);
+  }
+
+  void _stopSpeech() {
+    widget.controller.stopSpeech();
+    widget.onAnnounce('Speech stopped');
   }
 
   @override
@@ -114,9 +132,40 @@ class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
                         'Tap any large phrase card to speak aloud or alert a contact.',
                         style: textTheme.bodyMedium,
                       ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: _repeatLast,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            icon: const Icon(LucideIcons.rotateCcw, size: 17),
+                            label: const Text('Repeat'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _stopSpeech,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            icon: const Icon(LucideIcons.volumeX, size: 17),
+                            label: const Text('Stop'),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
+                const SizedBox(height: 20),
+                _buildSpeechControlsCard(context),
                 const SizedBox(height: 20),
                 ScCard(
                   highContrast: settings.highContrast,
@@ -216,9 +265,40 @@ class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: _repeatLast,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            icon: const Icon(LucideIcons.rotateCcw, size: 17),
+                            label: const Text('Repeat'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _stopSpeech,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            icon: const Icon(LucideIcons.volumeX, size: 17),
+                            label: const Text('Stop'),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
+                const SizedBox(height: 20),
+                _buildSpeechControlsCard(context),
                 const SizedBox(height: 24),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -232,9 +312,40 @@ class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
                         ),
                         const SizedBox(width: 8),
                       ],
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: _repeatLast,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            icon: const Icon(LucideIcons.rotateCcw, size: 17),
+                            label: const Text('Repeat'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _stopSpeech,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            icon: const Icon(LucideIcons.volumeX, size: 17),
+                            label: const Text('Stop'),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
+                const SizedBox(height: 20),
+                _buildSpeechControlsCard(context),
                 const SizedBox(height: 16),
                 Wrap(
                   spacing: 12,
@@ -368,6 +479,145 @@ class _ScCommunicationScreenState extends State<ScCommunicationScreen> {
           },
         ),
       ),
+    );
+  }
+
+  Widget _buildSpeechControlsCard(BuildContext context) {
+    final controller = widget.controller;
+    final settings = controller.settings;
+    final c = context.scColors;
+    final textTheme = Theme.of(context).textTheme;
+    final voices = controller.availableVoices;
+    final selectedVoice = voices.contains(settings.ttsVoice)
+        ? settings.ttsVoice!
+        : voices.first;
+
+    return ScCard(
+      highContrast: settings.highContrast,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(LucideIcons.volume2, color: c.purple, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text('Speech Controls', style: textTheme.titleLarge),
+              ),
+              ScStatusPill(
+                label: settings.speechEnabled ? 'TTS On' : 'Muted',
+                foreground:
+                    settings.speechEnabled ? c.success : c.textSecondary,
+                background: settings.speechEnabled
+                    ? c.successSoft
+                    : c.surfaceSubtle,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          DropdownButtonFormField<String>(
+            initialValue: selectedVoice,
+            decoration: const InputDecoration(
+              labelText: 'Voice',
+              prefixIcon: Icon(LucideIcons.sparkles, size: 18),
+            ),
+            items: [
+              for (final v in voices)
+                DropdownMenuItem(
+                  value: v,
+                  child: Text(v, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (value) {
+              if (value != null) {
+                controller.updateSettings((s) => s.copyWith(ttsVoice: value));
+              }
+            },
+          ),
+          const SizedBox(height: 14),
+          _TtsSliderRow(
+            label: 'Pitch',
+            valueLabel: '${settings.ttsPitch.toStringAsFixed(1)}×',
+            value: settings.ttsPitch,
+            min: 0.5,
+            max: 2.0,
+            onChanged: (v) => controller.updateSettings(
+              (s) => s.copyWith(ttsPitch: double.parse(v.toStringAsFixed(1))),
+            ),
+          ),
+          _TtsSliderRow(
+            label: 'Rate',
+            valueLabel: '${settings.ttsRate.toStringAsFixed(1)}×',
+            value: settings.ttsRate,
+            min: 0.5,
+            max: 2.0,
+            onChanged: (v) => controller.updateSettings(
+              (s) => s.copyWith(ttsRate: double.parse(v.toStringAsFixed(1))),
+            ),
+          ),
+          _TtsSliderRow(
+            label: 'Volume',
+            valueLabel: '${(settings.ttsVolume * 100).round()}%',
+            value: settings.ttsVolume,
+            min: 0.0,
+            max: 1.0,
+            onChanged: (v) => controller.updateSettings(
+              (s) => s.copyWith(ttsVolume: double.parse(v.toStringAsFixed(2))),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TtsSliderRow extends StatelessWidget {
+  const _TtsSliderRow({
+    required this.label,
+    required this.valueLabel,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String valueLabel;
+  final double value;
+  final double min;
+  final double max;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.scColors;
+    final textTheme = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        SizedBox(
+          width: 62,
+          child: Text(label, style: textTheme.titleSmall),
+        ),
+        Expanded(
+          child: Slider(
+            value: value.clamp(min, max),
+            min: min,
+            max: max,
+            onChanged: onChanged,
+          ),
+        ),
+        SizedBox(
+          width: 48,
+          child: Text(
+            valueLabel,
+            textAlign: TextAlign.end,
+            style: textTheme.labelLarge?.copyWith(
+              color: c.purple,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

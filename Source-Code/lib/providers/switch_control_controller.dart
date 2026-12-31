@@ -5,12 +5,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/switch_control_constants.dart';
 import '../models/accessibility_models.dart';
+import '../services/speech_service.dart';
 import '../services/switch_control_storage.dart';
 
 /// Central reactive state controller for SwitchControl.
 class SwitchControlController extends ChangeNotifier {
-  SwitchControlController({SwitchControlStorage? storage})
-      : _storage = storage ?? SwitchControlStorage() {
+  SwitchControlController({
+    SwitchControlStorage? storage,
+    SpeechService? speechService,
+  })  : _storage = storage ?? SwitchControlStorage(),
+        _speechService = speechService ?? SpeechService() {
     _switches = _defaultSwitches();
     _profiles = _defaultProfiles();
     _history = _defaultHistory();
@@ -18,6 +22,7 @@ class SwitchControlController extends ChangeNotifier {
   }
 
   final SwitchControlStorage _storage;
+  final SpeechService _speechService;
 
   SwitchControlSettings _settings = const SwitchControlSettings();
   late List<AccessibilitySwitch> _switches;
@@ -75,6 +80,23 @@ class SwitchControlController extends ChangeNotifier {
 
   void playTestSound() {
     SystemSound.play(SystemSoundType.click);
+  }
+
+  List<String> get availableVoices => _speechService.getVoices();
+
+  void speakText(String text) {
+    if (!_settings.speechEnabled) return;
+    _speechService.speak(
+      text,
+      voiceName: _settings.ttsVoice,
+      pitch: _settings.ttsPitch,
+      rate: _settings.ttsRate,
+      volume: _settings.ttsVolume,
+    );
+  }
+
+  void stopSpeech() {
+    _speechService.stop();
   }
 
   void _feedback() {

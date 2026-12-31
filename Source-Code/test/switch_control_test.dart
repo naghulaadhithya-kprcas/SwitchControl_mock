@@ -68,6 +68,9 @@ void main() {
     await tester.tap(find.text('Hello'));
     await tester.pump();
     expect(find.text('MESSAGE (1)'), findsOneWidget);
+    expect(find.text('Speech Controls'), findsOneWidget);
+    expect(find.text('Repeat'), findsOneWidget);
+    expect(find.text('Stop'), findsWidgets);
 
     await tester.tap(find.text('Media').last);
     await tester.pumpAndSettle();
@@ -125,6 +128,9 @@ void main() {
     expect(parsed.autoRestartScan, isTrue);
     expect(parsed.selectionDelaySec, 0.2);
     expect(parsed.showVisualCountdown, isTrue);
+    expect(parsed.ttsPitch, 1.0);
+    expect(parsed.ttsRate, 1.0);
+    expect(parsed.ttsVolume, 1.0);
   });
 
   test('Single-switch repeat delay prevents accidental double selection', () {

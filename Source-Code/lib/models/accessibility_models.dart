@@ -169,6 +169,10 @@ class ControlProfile {
   final double dwellSec;
   final double repeatDelaySec;
   final bool speechEnabled;
+  final String? ttsVoice;
+  final double ttsPitch;
+  final double ttsRate;
+  final double ttsVolume;
   final bool hapticsEnabled;
   final bool soundEnabled;
   final bool isCustom;
@@ -187,6 +191,10 @@ class ControlProfile {
         'dwellSec': dwellSec,
         'repeatDelaySec': repeatDelaySec,
         'speechEnabled': speechEnabled,
+        'ttsVoice': ttsVoice,
+        'ttsPitch': ttsPitch,
+        'ttsRate': ttsRate,
+        'ttsVolume': ttsVolume,
         'hapticsEnabled': hapticsEnabled,
         'soundEnabled': soundEnabled,
         'isCustom': isCustom,
@@ -211,6 +219,10 @@ class ControlProfile {
       dwellSec: (json['dwellSec'] as num?)?.toDouble() ?? 1.0,
       repeatDelaySec: (json['repeatDelaySec'] as num?)?.toDouble() ?? 0.6,
       speechEnabled: json['speechEnabled'] as bool? ?? true,
+      ttsVoice: json['ttsVoice'] as String?,
+      ttsPitch: (json['ttsPitch'] as num?)?.toDouble() ?? 1.0,
+      ttsRate: (json['ttsRate'] as num?)?.toDouble() ?? 1.0,
+      ttsVolume: (json['ttsVolume'] as num?)?.toDouble() ?? 1.0,
       hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,
       soundEnabled: json['soundEnabled'] as bool? ?? false,
       isCustom: json['isCustom'] as bool? ?? false,
@@ -259,6 +271,10 @@ class SwitchControlSettings {
     this.reduceMotion = false,
     this.textScale = 1.0,
     this.speechEnabled = true,
+    this.ttsVoice,
+    this.ttsPitch = 1.0,
+    this.ttsRate = 1.0,
+    this.ttsVolume = 1.0,
     this.hapticsEnabled = true,
     this.soundEnabled = false,
     this.visualFeedbackEnabled = true,
@@ -284,6 +300,10 @@ class SwitchControlSettings {
   final bool reduceMotion;
   final double textScale;
   final bool speechEnabled;
+  final String? ttsVoice;
+  final double ttsPitch;
+  final double ttsRate;
+  final double ttsVolume;
   final bool hapticsEnabled;
   final bool soundEnabled;
   final bool visualFeedbackEnabled;
@@ -311,6 +331,10 @@ class SwitchControlSettings {
     bool? reduceMotion,
     double? textScale,
     bool? speechEnabled,
+    String? ttsVoice,
+    double? ttsPitch,
+    double? ttsRate,
+    double? ttsVolume,
     bool? hapticsEnabled,
     bool? soundEnabled,
     bool? visualFeedbackEnabled,
@@ -336,6 +360,10 @@ class SwitchControlSettings {
       reduceMotion: reduceMotion ?? this.reduceMotion,
       textScale: textScale ?? this.textScale,
       speechEnabled: speechEnabled ?? this.speechEnabled,
+      ttsVoice: ttsVoice ?? this.ttsVoice,
+      ttsPitch: ttsPitch ?? this.ttsPitch,
+      ttsRate: ttsRate ?? this.ttsRate,
+      ttsVolume: ttsVolume ?? this.ttsVolume,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       soundEnabled: soundEnabled ?? this.soundEnabled,
       visualFeedbackEnabled:
@@ -364,6 +392,10 @@ class SwitchControlSettings {
         'reduceMotion': reduceMotion,
         'textScale': textScale,
         'speechEnabled': speechEnabled,
+        'ttsVoice': ttsVoice,
+        'ttsPitch': ttsPitch,
+        'ttsRate': ttsRate,
+        'ttsVolume': ttsVolume,
         'hapticsEnabled': hapticsEnabled,
         'soundEnabled': soundEnabled,
         'visualFeedbackEnabled': visualFeedbackEnabled,
@@ -394,6 +426,10 @@ class SwitchControlSettings {
       reduceMotion: json['reduceMotion'] as bool? ?? false,
       textScale: (json['textScale'] as num?)?.toDouble() ?? 1.0,
       speechEnabled: json['speechEnabled'] as bool? ?? true,
+      ttsVoice: json['ttsVoice'] as String?,
+      ttsPitch: (json['ttsPitch'] as num?)?.toDouble() ?? 1.0,
+      ttsRate: (json['ttsRate'] as num?)?.toDouble() ?? 1.0,
+      ttsVolume: (json['ttsVolume'] as num?)?.toDouble() ?? 1.0,
       hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,
       soundEnabled: json['soundEnabled'] as bool? ?? false,
       visualFeedbackEnabled: json['visualFeedbackEnabled'] as bool? ?? true,
