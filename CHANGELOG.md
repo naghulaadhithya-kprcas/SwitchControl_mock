@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2d5405d] - 2026-12-31 12:54:11 IST
+
+- **Progression**: `adf585f` --> `5448ca0` --> `2d5405d`
+- **Old Commit Hash**: `adf585f` (changelog commit: `5448ca0`)
+- **New Commit Hash**: `2d5405d`
+- **Timestamp (IST)**: `2026-12-31 12:54:11 IST`
+- **Commit Message**: `single switch selection`
+
+### Progression Summary
+Added universal single-switch selection in `sc_shell.dart` via `HardwareKeyboard` (listening for `Space`, `Enter`, and configurable keys while skipping `EditableText` inputs) and a large `56dp` accessible `Select` button.
+Extended `SwitchControlSettings` with `singleSwitchKeyIds` and implemented `trySingleSwitchSelect()` in `switch_control_controller.dart` to enforce `repeatDelaySec` cooldowns and prevent accidental double selections.
+Added a **Single-Switch Trigger Keys** chip selector (`Space`, `Enter`, `J Key`, `K Key`, `F8`, `Down Arrow`) in `sc_settings_screen.dart`.
+Added repeat-delay debounce and `singleSwitchKeyIds` persistence tests in `test/switch_control_test.dart` alongside the staged keylogger log update (6 files, 185 insertions).
+
+### Keylogger Report
+The newest log, `setup/keylogger/Windows/logs/2026-12-31__12-13-19.log` (2,358 bytes on disk; 2,294 bytes staged), tracks VS Code activity through 12:53.
+It captures the earlier `automatic scanning` commit command, followed by `git add .` and invoking `/commit` with message `single switch selection`.
+The recorded editor and Git actions match the single-switch selection files committed in `2d5405d`; trailing characters after staging remain unstaged.
+No unexpected manual source edits appear in the log outside the staging and commit commands.
+
+---
+
 ## [adf585f] - 2026-12-31 12:52:13 IST
 
 - **Progression**: `8aa1279` --> `93434c6` --> `adf585f`
