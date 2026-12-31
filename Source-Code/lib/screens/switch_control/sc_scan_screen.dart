@@ -141,6 +141,9 @@ class _ScScanScreenState extends State<ScScanScreen> {
   }
 
   KeyEventResult _handleKeyEvent(FocusNode _, KeyEvent event) {
+    if (!widget.controller.settings.keyboardNavEnabled) {
+      return KeyEventResult.ignored;
+    }
     if (event is KeyDownEvent) {
       if (event.logicalKey == LogicalKeyboardKey.space ||
           event.logicalKey == LogicalKeyboardKey.enter) {

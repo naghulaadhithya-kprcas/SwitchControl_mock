@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +41,7 @@ class _ScShellState extends State<ScShell> {
   ];
 
   void _announce(String message) {
+    if (!widget.controller.settings.visualFeedbackEnabled) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) return;
     messenger.hideCurrentSnackBar();
@@ -169,38 +171,59 @@ class _ScShellState extends State<ScShell> {
       ),
     );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final useRail = width >= SwitchControlConstants.tabletBreakpoint;
-        final extendedRail = width >= SwitchControlConstants.desktopBreakpoint;
+    return CallbackShortcuts(
+      bindings: settings.keyboardNavEnabled
+          ? <ShortcutActivator, VoidCallback>{
+              const SingleActivator(LogicalKeyboardKey.digit1, alt: true): () =>
+                  _navigateTo(ScRoutes.dashboard),
+              const SingleActivator(LogicalKeyboardKey.digit2, alt: true): () =>
+                  _navigateTo(ScRoutes.scan),
+              const SingleActivator(LogicalKeyboardKey.digit3, alt: true): () =>
+                  _navigateTo(ScRoutes.communication),
+              const SingleActivator(LogicalKeyboardKey.digit4, alt: true): () =>
+                  _navigateTo(ScRoutes.media),
+              const SingleActivator(LogicalKeyboardKey.digit5, alt: true): () =>
+                  _navigateTo(ScRoutes.smartHome),
+              const SingleActivator(LogicalKeyboardKey.digit6, alt: true): () =>
+                  _navigateTo(ScRoutes.settings),
+            }
+          : const <ShortcutActivator, VoidCallback>{},
+      child: FocusTraversalGroup(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final useRail = width >= SwitchControlConstants.tabletBreakpoint;
+            final extendedRail =
+                width >= SwitchControlConstants.desktopBreakpoint;
 
-        if (useRail) {
-          return Scaffold(
-            body: Row(
-              children: [
-                _buildNavySidebar(
-                  context,
-                  extended: extendedRail,
-                  active: settings.masterEnabled,
+            if (useRail) {
+              return Scaffold(
+                body: Row(
+                  children: [
+                    _buildNavySidebar(
+                      context,
+                      extended: extendedRail,
+                      active: settings.masterEnabled,
+                    ),
+                    Expanded(child: SafeArea(child: pageBody)),
+                  ],
                 ),
-                Expanded(child: SafeArea(child: pageBody)),
-              ],
-            ),
-          );
-        }
+              );
+            }
 
-        return Scaffold(
-          body: SafeArea(child: pageBody),
-          bottomNavigationBar: _MobileBottomNav(
-            selectedIndex: _selectedIndex,
-            destinations: _destinations,
-            onSelected: _navigateTo,
-            colors: c,
-            disableAnim: disableAnim,
-          ),
-        );
-      },
+            return Scaffold(
+              body: SafeArea(child: pageBody),
+              bottomNavigationBar: _MobileBottomNav(
+                selectedIndex: _selectedIndex,
+                destinations: _destinations,
+                onSelected: _navigateTo,
+                colors: c,
+                disableAnim: disableAnim,
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 

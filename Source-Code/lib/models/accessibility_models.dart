@@ -248,6 +248,8 @@ class SwitchControlSettings {
     this.speechEnabled = true,
     this.hapticsEnabled = true,
     this.soundEnabled = false,
+    this.visualFeedbackEnabled = true,
+    this.keyboardNavEnabled = true,
     this.largeFocusBorder = true,
     this.confirmBeforeDisable = true,
     this.scanMode = ScanMode.auto,
@@ -266,6 +268,8 @@ class SwitchControlSettings {
   final bool speechEnabled;
   final bool hapticsEnabled;
   final bool soundEnabled;
+  final bool visualFeedbackEnabled;
+  final bool keyboardNavEnabled;
   final bool largeFocusBorder;
   final bool confirmBeforeDisable;
   final ScanMode scanMode;
@@ -274,6 +278,8 @@ class SwitchControlSettings {
   final double repeatDelaySec;
   final int loopCount;
   final String activeProfileId;
+
+  bool get largeTextEnabled => textScale >= 1.15;
 
   SwitchControlSettings copyWith({
     bool? masterEnabled,
@@ -284,6 +290,8 @@ class SwitchControlSettings {
     bool? speechEnabled,
     bool? hapticsEnabled,
     bool? soundEnabled,
+    bool? visualFeedbackEnabled,
+    bool? keyboardNavEnabled,
     bool? largeFocusBorder,
     bool? confirmBeforeDisable,
     ScanMode? scanMode,
@@ -302,6 +310,9 @@ class SwitchControlSettings {
       speechEnabled: speechEnabled ?? this.speechEnabled,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       soundEnabled: soundEnabled ?? this.soundEnabled,
+      visualFeedbackEnabled:
+          visualFeedbackEnabled ?? this.visualFeedbackEnabled,
+      keyboardNavEnabled: keyboardNavEnabled ?? this.keyboardNavEnabled,
       largeFocusBorder: largeFocusBorder ?? this.largeFocusBorder,
       confirmBeforeDisable: confirmBeforeDisable ?? this.confirmBeforeDisable,
       scanMode: scanMode ?? this.scanMode,
@@ -322,6 +333,8 @@ class SwitchControlSettings {
         'speechEnabled': speechEnabled,
         'hapticsEnabled': hapticsEnabled,
         'soundEnabled': soundEnabled,
+        'visualFeedbackEnabled': visualFeedbackEnabled,
+        'keyboardNavEnabled': keyboardNavEnabled,
         'largeFocusBorder': largeFocusBorder,
         'confirmBeforeDisable': confirmBeforeDisable,
         'scanMode': scanMode.name,
@@ -345,6 +358,8 @@ class SwitchControlSettings {
       speechEnabled: json['speechEnabled'] as bool? ?? true,
       hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,
       soundEnabled: json['soundEnabled'] as bool? ?? false,
+      visualFeedbackEnabled: json['visualFeedbackEnabled'] as bool? ?? true,
+      keyboardNavEnabled: json['keyboardNavEnabled'] as bool? ?? true,
       largeFocusBorder: json['largeFocusBorder'] as bool? ?? true,
       confirmBeforeDisable: json['confirmBeforeDisable'] as bool? ?? true,
       scanMode: ScanMode.values.firstWhere(

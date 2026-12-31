@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rainwater_calculator/app.dart';
+import 'package:rainwater_calculator/models/accessibility_models.dart';
+import 'package:rainwater_calculator/providers/switch_control_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('SwitchControl renders mobile dashboard and 6-tab navigation', (tester) async {
@@ -51,7 +54,47 @@ void main() {
 
     await tester.tap(find.text('Settings').last);
     await tester.pumpAndSettle();
-    expect(find.text('Appearance & Readability'), findsOneWidget);
+    expect(find.text('Accessibility Settings'), findsOneWidget);
+    expect(find.text('Scan Speed'), findsWidgets);
+    expect(find.text('Sound & Visual Feedback'), findsOneWidget);
+    expect(find.text('Keyboard Navigation'), findsWidgets);
+  });
+
+  test('SwitchControl persists accessibility settings locally', () async {
+    SharedPreferences.setMockInitialValues({});
+    final controller = SwitchControlController();
+    controller.updateSettings(
+      (s) => s.copyWith(
+        scanIntervalSec: 2.2,
+        highContrast: true,
+        textScale: 1.3,
+        soundEnabled: true,
+        visualFeedbackEnabled: false,
+        reduceMotion: true,
+        keyboardNavEnabled: false,
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    final restored = SwitchControlController();
+    await restored.hydrate();
+    expect(restored.settings.scanIntervalSec, 2.2);
+    expect(restored.settings.highContrast, isTrue);
+    expect(restored.settings.largeTextEnabled, isTrue);
+    expect(restored.settings.soundEnabled, isTrue);
+    expect(restored.settings.visualFeedbackEnabled, isFalse);
+    expect(restored.settings.reduceMotion, isTrue);
+    expect(restored.settings.keyboardNavEnabled, isFalse);
+
+    controller.dispose();
+    restored.dispose();
+  });
+
+  test('SwitchControlSettings JSON defaults stay backwards-compatible', () {
+    final parsed = SwitchControlSettings.fromJson(const {});
+    expect(parsed.visualFeedbackEnabled, isTrue);
+    expect(parsed.keyboardNavEnabled, isTrue);
+    expect(parsed.largeTextEnabled, isFalse);
   });
 
   testWidgets('SwitchControl renders extended navy sidebar on desktop', (tester) async {

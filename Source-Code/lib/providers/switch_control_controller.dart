@@ -25,6 +25,7 @@ class SwitchControlController extends ChangeNotifier {
   late List<ActionLogEntry> _history;
   int _actionsToday = 0;
   String? _lastAnnouncement;
+  DateTime? _lastSavedAt;
   bool _hydrated = false;
 
   SwitchControlSettings get settings => _settings;
@@ -33,6 +34,7 @@ class SwitchControlController extends ChangeNotifier {
   List<ActionLogEntry> get history => List.unmodifiable(_history);
   int get actionsToday => _actionsToday;
   String? get lastAnnouncement => _lastAnnouncement;
+  DateTime? get lastSavedAt => _lastSavedAt;
   bool get isHydrated => _hydrated;
 
   int get enabledSwitchCount => _switches.where((s) => s.enabled).length;
@@ -56,6 +58,7 @@ class SwitchControlController extends ChangeNotifier {
   }
 
   void _persist() {
+    _lastSavedAt = DateTime.now();
     unawaited(
       _storage.save(
         SwitchControlSnapshot(
@@ -69,9 +72,16 @@ class SwitchControlController extends ChangeNotifier {
     );
   }
 
+  void playTestSound() {
+    SystemSound.play(SystemSoundType.click);
+  }
+
   void _feedback() {
     if (_settings.hapticsEnabled) {
       HapticFeedback.lightImpact();
+    }
+    if (_settings.soundEnabled) {
+      SystemSound.play(SystemSoundType.click);
     }
   }
 
@@ -102,6 +112,18 @@ class SwitchControlController extends ChangeNotifier {
 
   void toggleReduceMotion(bool value) {
     updateSettings((s) => s.copyWith(reduceMotion: value));
+  }
+
+  void toggleLargeText(bool value) {
+    updateSettings((s) => s.copyWith(textScale: value ? 1.2 : 1.0));
+  }
+
+  void toggleVisualFeedback(bool value) {
+    updateSettings((s) => s.copyWith(visualFeedbackEnabled: value));
+  }
+
+  void toggleKeyboardNavigation(bool value) {
+    updateSettings((s) => s.copyWith(keyboardNavEnabled: value));
   }
 
   void setTextScale(double scale) {
